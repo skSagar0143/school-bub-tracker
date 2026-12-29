@@ -15,6 +15,8 @@ public record ParentChildResponse(
         Long activeTripId,
         String tripType,
         String tripStatus,
+        String currentStopName,
+        String nextStopName,
         LocalDate tripDate,
         LocalDateTime actualStartAt,
         Map<String, Object> liveLocation
