@@ -118,6 +118,7 @@ public class BusLocationServiceImpl implements BusLocationService {
 			data.put("speed", location.getSpeed());
 			data.put("heading", location.getHeading());
 			data.put("recordedAt", location.getRecordedAt());
+			data.put("receivedAt", LocalDateTime.now());
 
 			String key = "bus:live:location:trip:" + location.getTripId();
 
