@@ -44,8 +44,8 @@ public class UserController {
     @Operation(summary = "List Driver, Student and Parent accounts")
     public List<ManagedUserResponse> getAll(@RequestParam(required = false) UserRole role) {
         return userService.getUsers(role).stream().map(user -> new ManagedUserResponse(
-                user.getId(), user.getFullName(), user.getLoginId(),
-                credentialEncryptionService.decrypt(user.getPasswordDisplayEncrypted()),
+                user.getId(), user.getFullName(), user.getEmail(), user.getLoginId(),
+                user.getPasswordDisplayEncrypted() == null ? null : credentialEncryptionService.decrypt(user.getPasswordDisplayEncrypted()),
                 user.getRole(), user.isEnabled(), user.getCreatedAt())).toList();
     }
 
@@ -69,7 +69,7 @@ public class UserController {
     }
 
     @PostMapping("/{id}/reset-password")
-    @Operation(summary = "Reset a driver or student password and return the one-time temporary password")
+    @Operation(summary = "Reset a driver, student or parent password and return the one-time temporary password")
     public ResetPasswordResponse resetPassword(@PathVariable UUID id) {
         return userService.resetPassword(id);
     }
