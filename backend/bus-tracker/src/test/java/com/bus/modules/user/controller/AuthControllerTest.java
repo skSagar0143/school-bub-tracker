@@ -57,7 +57,7 @@ class AuthControllerTest {
         when(jwtService.parseAndValidateRefreshToken("old-refresh")).thenReturn(oldClaims);
         when(oldClaims.getSubject()).thenReturn(userId.toString());
         when(oldClaims.getId()).thenReturn("old-jti");
-        when(userRepository.findById(userId)).thenReturn(Optional.of(user));
+        when(userRepository.findByIdForUpdate(userId)).thenReturn(Optional.of(user));
         when(jwtService.generateRefreshToken(userId.toString())).thenReturn("new-refresh");
         when(jwtService.parseAndValidateRefreshToken("new-refresh")).thenReturn(newClaims);
         when(newClaims.getId()).thenReturn("new-jti");
