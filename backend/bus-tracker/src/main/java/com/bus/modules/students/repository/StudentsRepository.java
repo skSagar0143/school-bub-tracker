@@ -17,5 +17,7 @@ public interface StudentsRepository extends JpaRepository<StudentsEntity, Long> 
 
     List<StudentsEntity> findBySchoolIdAndStatus(Long schoolId, String status);
 
+    List<StudentsEntity> findByParentEmailIgnoreCaseAndStatus(String parentEmail, String status);
+
     Optional<StudentsEntity> findByUserId(UUID userId);
 }
