@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import type { FormEvent } from 'react'
 import { createPortal } from 'react-dom'
 import { KeyRound, MoreVertical, RefreshCw, UserPlus, UserRoundCheck, UserRoundX } from 'lucide-react'
 import { api } from '../../pages/LegacyPages'
@@ -68,7 +69,7 @@ export function UsersPage({ token, setError, setNotice }: {
 
   useEffect(() => { void load() }, [load])
 
-  async function createParentAccount(event: React.FormEvent<HTMLFormElement>) {
+  async function createParentAccount(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     setCreatingParent(true)
     try {
