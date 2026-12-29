@@ -60,6 +60,9 @@ public class ParentNotificationService {
         } else if ("COMPLETED".equals(event)) {
             title = "Bus trip completed";
             message = "The scheduled bus journey carrying your child has been completed.";
+        } else if ("CANCELLED".equals(event)) {
+            title = "Bus trip cancelled";
+            message = "The scheduled bus journey carrying your child has been cancelled. Please contact the school for details.";
         } else {
             return;
         }
