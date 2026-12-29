@@ -87,4 +87,10 @@ public class DriverAbsenceServiceImpl implements DriverAbsenceService {
     public List<DriverAbsenceEntity> getDriverAbsences(Long driverId) {
         return absenceRepository.findByDriverIdOrderByStartDateDesc(driverId);
     }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<DriverAbsenceEntity> getSchoolAbsences(Long schoolId) {
+        return absenceRepository.findBySchoolIdOrderByStartDateDesc(schoolId);
+    }
 }
