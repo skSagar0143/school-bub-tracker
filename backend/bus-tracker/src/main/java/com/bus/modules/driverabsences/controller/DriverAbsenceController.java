@@ -44,7 +44,7 @@ public class DriverAbsenceController {
 
     @GetMapping("/driver/{driverId}")
     public ResponseEntity<List<DriverAbsenceEntity>> getDriverAbsences(@PathVariable Long driverId) {
-        return ResponseEntity.ok(absenceService.getDriverAbsences(driverId));
+        return ResponseEntity.ok(absenceService.getDriverAbsences(driverId, getActiveSchoolId()));
     }
 
     private Long getActiveSchoolId() {
