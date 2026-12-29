@@ -38,6 +38,7 @@ export function DriversDashboard({
   const [tripId, setTripId] = useState('')
   const [trips, setTrips] = useState<DriverTrip[]>([])
   const [tripBusy, setTripBusy] = useState(false)
+  const [operationNotice, setOperationNotice] = useState('')
   const selectedTrip = trips.find(trip => String(trip.id) === tripId) || null
 
   const loadTrips = useCallback(async () => {
@@ -207,8 +208,9 @@ export function DriversDashboard({
       await api<DriverTrip>(path, token, { method: 'PATCH', body: JSON.stringify(body) })
       await loadTrips()
       setGpsError('')
-      setLastSentAt(current => current)
+      setOperationNotice(successMessage)
     } catch (error) {
+      setOperationNotice('')
       setGpsError(error instanceof Error ? error.message : 'Unable to update trip.')
     } finally { setTripBusy(false) }
   }
@@ -324,6 +326,7 @@ export function DriversDashboard({
     <section className="panel driver-trip-operations">
       <div className="panel-heading"><div><span className="section-kicker">TODAY'S ASSIGNMENT</span><h3>Trip operations</h3></div><button className="button secondary" type="button" onClick={() => void loadTrips()} disabled={tripBusy}><RefreshCw size={14}/> Refresh</button></div>
       {!selectedTrip ? <div className="empty-cell">No trip is assigned to your driver account for today.</div> : <>
+        {operationNotice && <div className="driver-live-alert success"><CheckCircle2 size={16}/><span>{operationNotice}</span></div>}
         <div className="driver-trip-summary"><strong>Trip #{selectedTrip.id} · {selectedTrip.tripType}</strong><span>{selectedTrip.status} · {selectedTrip.scheduledStartTime.slice(0, 5)}</span>
           {selectedTrip.status === 'SCHEDULED' && <button className="button primary" disabled={tripBusy} onClick={() => void operateTrip(`/api/driver/trips/${selectedTrip.id}/status`, { status: 'IN_PROGRESS' }, 'Trip started')}>Start trip</button>}
           {selectedTrip.status === 'IN_PROGRESS' && <button className="button secondary" disabled={tripBusy} onClick={() => void operateTrip(`/api/driver/trips/${selectedTrip.id}/status`, { status: 'COMPLETED' }, 'Trip completed')}>Complete trip</button>}
