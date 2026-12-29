@@ -669,3 +669,11 @@ html[data-theme="dark"] .driver-trip-field input{background:#101a31;color:#e8eff
 .parent-child-card>.button{display:inline-flex;align-items:center;gap:8px}
 @media(max-width:850px){.parent-child-grid{grid-template-columns:1fr}}
 @media(max-width:560px){.parent-child-details{grid-template-columns:1fr}}
+
+.parent-account-form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:end;padding:16px;margin:16px 0;border:1px solid var(--panel-border,#e5eaf1);border-radius:10px;background:var(--panel-bg,#fff)}
+.parent-account-form>div{grid-column:1/-1}
+.parent-account-form>div p{margin:4px 0 0;color:var(--text-muted,#8190a5);font-size:11px}
+.parent-account-form label{display:flex;flex-direction:column;gap:6px;color:var(--text-muted,#8190a5);font-size:11px}
+.parent-account-form input{width:100%;min-width:0;padding:10px;border:1px solid var(--panel-border,#e5eaf1);border-radius:7px;background:var(--page-bg,#f8fafc);color:var(--text-main,#273950)}
+.parent-account-form .button{min-height:38px;display:inline-flex;align-items:center;justify-content:center;gap:7px}
+@media(max-width:800px){.parent-account-form{grid-template-columns:1fr}.parent-account-form>div{grid-column:auto}}
