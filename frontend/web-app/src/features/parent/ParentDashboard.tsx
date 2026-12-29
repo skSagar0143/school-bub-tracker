@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Bell, BusFront, Check, Clock3, MapPin, RefreshCw, Users } from 'lucide-react'
+import { Bell, BusFront, Check, Clock3, MapPin, RefreshCw, Route, Users } from 'lucide-react'
 import { api } from '../../pages/LegacyPages'
 
 type ParentChild = {
@@ -13,6 +13,8 @@ type ParentChild = {
   activeTripId: number | null
   tripType: string | null
   tripStatus: string | null
+  currentStopName: string | null
+  nextStopName: string | null
   tripDate: string | null
   actualStartAt: string | null
   liveLocation: {
@@ -120,6 +122,8 @@ export function ParentDashboard({ token, setError }: {
                 </span>
               </div>
               <div className="parent-child-details">
+                <div><Route size={16}/><span>Current stop</span><strong>{child.currentStopName || 'En route'}</strong></div>
+                <div><Route size={16}/><span>Next stop</span><strong>{child.nextStopName || '—'}</strong></div>
                 <div><BusFront size={16}/><span>Journey</span><strong>{child.tripType || 'No active journey'}</strong></div>
                 <div><Clock3 size={16}/><span>Trip started</span><strong>{formatDate(child.actualStartAt)}</strong></div>
                 <div><MapPin size={16}/><span>GPS update</span><strong>{formatDate(child.liveLocation?.receivedAt || child.liveLocation?.recordedAt || null)}</strong></div>
