@@ -12,7 +12,7 @@ type StudentTrip = {
   stopName: string
   boardedAt: string | null
   droppedAt: string | null
-  liveLocation: { latitude?: number; longitude?: number; speed?: number | null; recordedAt?: string } | null
+  liveLocation: { latitude?: number; longitude?: number; speed?: number | null; recordedAt?: string; receivedAt?: string } | null
   routeStops: { id: number; stopName: string; stopOrder: number; status: string; estimatedArrivalTime: string | null }[]
 }
 type StudentPortal = {
@@ -76,7 +76,7 @@ export function StudentDashboard({ token, setError }: {
         <div className="student-live-summary">
           <div><Route size={17}/><span>Your stop</span><strong>{activeTrip.stopName}</strong></div>
           <div><BusFront size={17}/><span>Your status</span><strong>{activeTrip.studentStatus}</strong></div>
-          <div><Clock3 size={17}/><span>Last GPS update</span><strong>{formatDate(activeTrip.liveLocation?.recordedAt || null)}</strong></div>
+          <div><Clock3 size={17}/><span>Last GPS update</span><strong>{formatDate(activeTrip.liveLocation?.receivedAt || activeTrip.liveLocation?.recordedAt || null)}</strong></div>
         </div>
         {activeTrip.liveLocation?.latitude != null && activeTrip.liveLocation.longitude != null ? <a className="button secondary" href={`https://www.google.com/maps?q=${activeTrip.liveLocation.latitude},${activeTrip.liveLocation.longitude}`} target="_blank" rel="noreferrer"><MapPin size={14}/> View current bus location</a> : <p className="footnote">The driver has not shared a GPS location yet.</p>}
       </section>}
