@@ -11,6 +11,7 @@ import {
   Navigation,
   Play,
   Radio,
+  RefreshCw,
   Square,
 } from 'lucide-react'
 
