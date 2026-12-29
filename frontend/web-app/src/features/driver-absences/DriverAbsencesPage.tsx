@@ -67,6 +67,10 @@ export function DriverAbsencesPage({ token, setError, setNotice }: {
     event.preventDefault()
     setError('')
     setNotice('')
+    if (!startDate || !endDate) {
+      setError('Select both the absence start date and end date.')
+      return
+    }
     if (!driverId || !replacementDriverId) {
       setError('Select both the absent driver and a replacement driver.')
       return
