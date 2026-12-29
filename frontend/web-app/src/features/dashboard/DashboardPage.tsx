@@ -3,9 +3,18 @@ import type { UserRole, LoginUser, Menu, Driver, School } from '../../pages/Lega
 import { api, flattenMenus, iconFor } from '../../pages/LegacyPages'
 import { Activity, ArrowUpRight, Bell, BusFront, Building2, CalendarDays, ChevronRight, Clock3, GraduationCap, MapPinned, RefreshCw, Route, ShieldCheck, Users } from 'lucide-react'
 
+type DashboardBus = { id: number; status: string }
+type DashboardStudent = { id: number; status: string }
+type DashboardRoute = { id: number; status?: string }
+type DashboardTrip = { id: number; status: string; tripType: string; tripDate: string }
+
 export function DashboardPage({ user, path, token, menus, navigate, setError }: { user: LoginUser; path: string; token: string; menus: Menu[]; navigate: (path: string) => void; setError: (value: string) => void }) {
   const [schools, setSchools] = useState<School[]>([])
   const [users, setUsers] = useState<Driver[]>([])
+  const [buses, setBuses] = useState<DashboardBus[]>([])
+  const [students, setStudents] = useState<DashboardStudent[]>([])
+  const [routes, setRoutes] = useState<DashboardRoute[]>([])
+  const [trips, setTrips] = useState<DashboardTrip[]>([])
   const [dataLoading, setDataLoading] = useState(user.role === 'SCHOOL_ADMIN')
   const today = new Intl.DateTimeFormat('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date())
 
@@ -21,6 +30,30 @@ export function DashboardPage({ user, path, token, menus, navigate, setError }: 
     else setError(schoolResult.reason instanceof Error ? schoolResult.reason.message : 'School information could not be loaded.')
     if (userResult.status === 'fulfilled') setUsers(userResult.value)
     else setError(userResult.reason instanceof Error ? userResult.reason.message : 'User information could not be loaded.')
+
+    const schoolId = schoolResult.status === 'fulfilled' ? schoolResult.value[0]?.id : undefined
+    if (schoolId) {
+      const todayDate = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date())
+      const [busResult, studentResult, routeResult, tripResult] = await Promise.allSettled([
+        api<DashboardBus[]>(`/bus/school/${schoolId}`, token),
+        api<DashboardStudent[]>(`/stu/school/${schoolId}`, token),
+        api<DashboardRoute[]>(`/route/school/${schoolId}`, token),
+        api<DashboardTrip[]>(`/api/trips/school/${schoolId}?date=${todayDate}`, token),
+      ])
+      if (busResult.status === 'fulfilled') setBuses(busResult.value)
+      else setError(busResult.reason instanceof Error ? busResult.reason.message : 'Bus information could not be loaded.')
+      if (studentResult.status === 'fulfilled') setStudents(studentResult.value)
+      else setError(studentResult.reason instanceof Error ? studentResult.reason.message : 'Student information could not be loaded.')
+      if (routeResult.status === 'fulfilled') setRoutes(routeResult.value)
+      else setError(routeResult.reason instanceof Error ? routeResult.reason.message : 'Route information could not be loaded.')
+      if (tripResult.status === 'fulfilled') setTrips(tripResult.value)
+      else setError(tripResult.reason instanceof Error ? tripResult.reason.message : 'Trip information could not be loaded.')
+    } else {
+      setBuses([])
+      setStudents([])
+      setRoutes([])
+      setTrips([])
+    }
     setDataLoading(false)
   }, [token, user.role, setError])
 
@@ -52,6 +85,9 @@ export function DashboardPage({ user, path, token, menus, navigate, setError }: 
   const totalUsers = users.length
   const rolePercent = (role: UserRole) => totalUsers ? Math.round((countRole(role) / totalUsers) * 100) : 0
   const enabledPercent = totalUsers ? Math.round((activeUsers / totalUsers) * 100) : 0
+  const activeTrips = trips.filter(trip => trip.status === 'IN_PROGRESS').length
+  const completedTrips = trips.filter(trip => trip.status === 'COMPLETED').length
+  const activeBuses = buses.filter(bus => bus.status === 'ACTIVE').length
 
   return <div className="dashboard-page reference-dashboard">
     <section className="dashboard-heading-row">
@@ -71,9 +107,9 @@ export function DashboardPage({ user, path, token, menus, navigate, setError }: 
           <div className="distribution-legend">{([{label:'Drivers',role:'DRIVER',color:'violet'},{label:'Students',role:'STUDENT',color:'blue'},{label:'Parents',role:'PARENT',color:'mint'}] as const).map(item=><div className="legend-row" key={item.role}><span className={`legend-dot ${item.color}`}/><span>{item.label}</span><strong>{dataLoading?'…':countRole(item.role).toLocaleString('en-IN')}</strong><small>{rolePercent(item.role)}%</small></div>)}</div>
         </div>
       </article>
-      <article className="reference-panel fleet-panel"><div className="reference-panel-heading"><div><h3>Transport Readiness</h3><p>Live fleet data will appear when bus APIs are connected</p></div><span className="status-outline">IN PROGRESS</span></div>
-        <div className="readiness-visual"><div className="readiness-track"><span className="readiness-fill"/></div><div className="readiness-stages"><div><strong>01</strong><b>School</b><small>{school ? 'Configured' : 'Pending'}</small></div><div><strong>02</strong><b>Drivers</b><small>{countRole('DRIVER')} registered</small></div><div><strong>03</strong><b>Vehicles</b><small>Bus module pending</small></div><div><strong>04</strong><b>Live trips</b><small>GPS module pending</small></div></div></div>
-        <div className="readiness-footer"><span><i/> School setup</span><strong>{school?.status || 'NOT CONFIGURED'}</strong></div>
+      <article className="reference-panel fleet-panel"><div className="reference-panel-heading"><div><h3>Transport Operations</h3><p>Live counts from the school transport APIs</p></div><span className="status-outline">{dataLoading ? "UPDATING" : "LIVE DATA"}</span></div>
+        <div className="readiness-visual"><div className="readiness-track"><span className="readiness-fill"/></div><div className="readiness-stages"><div><strong>01</strong><b>School</b><small>{school ? 'Configured' : 'Pending'}</small></div><div><strong>02</strong><b>Drivers</b><small>{countRole('DRIVER')} registered</small></div><div><strong>03</strong><b>Vehicles</b><small>{activeBuses} active / {buses.length} total</small></div><div><strong>04</strong><b>Live trips</b><small>{activeTrips} active / {trips.length} today</small></div></div></div>
+        <div className="readiness-footer"><span><i/> {students.length} students · {routes.length} routes</span><strong>{completedTrips} trips completed today</strong></div>
       </article>
     </section>
 
@@ -86,6 +122,6 @@ export function DashboardPage({ user, path, token, menus, navigate, setError }: 
     </section>
 
     <section className="reference-panel school-profile-row"><div className="profile-icon"><Building2 size={20}/></div><div><span className="section-kicker">SCHOOL PROFILE</span><h3>{school?.name || 'Complete your school profile'}</h3><p>{school ? [school.city,school.state,school.country].filter(Boolean).join(', ') : 'Add school information to begin configuring transport operations.'}</p></div><span className={`profile-status ${school?.status==='ACTIVE'?'active':''}`}>{dataLoading?'LOADING':school?.status||'NOT CONFIGURED'}</span>{!school&&<button className="button primary" onClick={()=>navigate('/school')}>Set up school <ArrowUpRight size={14}/></button>}</section>
-    <p className="reference-disclaimer"><Activity size={13}/> Dashboard numbers come from your School and User APIs. Bus counts, route performance, trip activity and GPS locations will populate when those backend modules are connected.</p>
+    <p className="reference-disclaimer"><Activity size={13}/> Overview counts are loaded from the School, User, Bus, Student, Route and Trip APIs. Live trip locations and route alerts are available in the Trips workspace.</p>
   </div>
 }
