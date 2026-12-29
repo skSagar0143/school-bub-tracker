@@ -716,3 +716,14 @@ html[data-theme="dark"] .driver-trip-field input{background:#101a31;color:#e8eff
 .change-password-form input{width:100%;padding:11px;border:1px solid var(--panel-border,#e5eaf1);border-radius:7px;background:var(--panel-bg,#fff);color:var(--text-main,#273950)}
 .change-password-form .footnote{display:flex;align-items:center;gap:7px;margin:0}
 .change-password-form .button{justify-self:start}
+
+.trip-tracking-alerts{margin:18px 0;padding:16px;border:1px solid var(--panel-border,#e5eaf1);border-radius:10px;background:var(--panel-bg,#fff)}
+.trip-tracking-alerts h4{margin:5px 0;color:var(--text-main,#273950);font-size:13px}
+.trip-alert-list{display:grid;gap:8px;margin-top:12px}
+.trip-alert-item{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px;border:1px solid var(--panel-border,#e5eaf1);border-radius:8px}
+.trip-alert-item.is-open{border-color:#d99a45;background:rgba(217,154,69,.07)}
+.trip-alert-item>div{display:grid;gap:4px}
+.trip-alert-item strong{font-size:11px;color:var(--text-main,#273950)}
+.trip-alert-item span{font-size:10px;color:var(--text-muted,#8190a5)}
+.trip-alert-item a{font-size:11px;color:var(--accent,#347dcc);white-space:nowrap}
+@media(max-width:600px){.trip-alert-item{align-items:flex-start;flex-direction:column}}
