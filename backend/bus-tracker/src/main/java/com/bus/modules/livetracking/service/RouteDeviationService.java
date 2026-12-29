@@ -49,16 +49,19 @@ public class RouteDeviationService {
 
         var openAlert = alertRepository.findFirstByTripIdAndStatusOrderByCreatedAtDesc(trip.getId(), "OPEN");
         if (nearestDistance > deviationThresholdMeters) {
-            if (openAlert.isEmpty()) {
-                TripLocationAlertEntity alert = new TripLocationAlertEntity();
+            TripLocationAlertEntity alert = openAlert.orElseGet(TripLocationAlertEntity::new);
+            if (alert.getId() == null) {
                 alert.setSchoolId(trip.getSchoolId());
                 alert.setTripId(trip.getId());
                 alert.setBusId(trip.getBusId());
                 alert.setDriverId(trip.getDriverId());
+                alert.setStatus("OPEN");
+            }
+            double roundedDistance = Math.round(nearestDistance * 10.0) / 10.0;
+            if (alert.getDeviationMeters() == null || roundedDistance > alert.getDeviationMeters()) {
                 alert.setLatitude(latitude);
                 alert.setLongitude(longitude);
-                alert.setDeviationMeters(Math.round(nearestDistance * 10.0) / 10.0);
-                alert.setStatus("OPEN");
+                alert.setDeviationMeters(roundedDistance);
                 alertRepository.save(alert);
             }
         } else {
