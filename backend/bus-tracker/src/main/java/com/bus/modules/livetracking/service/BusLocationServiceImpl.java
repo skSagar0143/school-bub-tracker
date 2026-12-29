@@ -96,7 +96,11 @@ public class BusLocationServiceImpl implements BusLocationService {
 		// in BusLocationEntity.
 		BusLocationEntity savedLocation = busLocationRepository.save(location);
 		updateLatestLocationInRedis(savedLocation);
-		routeDeviationService.evaluate(trip, request.getLatitude().doubleValue(), request.getLongitude().doubleValue());
+		try {
+			routeDeviationService.evaluate(trip, request.getLatitude().doubleValue(), request.getLongitude().doubleValue());
+		} catch (Exception exception) {
+			log.warn("Unable to evaluate route deviation for trip {}", trip.getId(), exception);
+		}
 	}
 
 	private void updateLatestLocationInRedis(BusLocationEntity location) {
