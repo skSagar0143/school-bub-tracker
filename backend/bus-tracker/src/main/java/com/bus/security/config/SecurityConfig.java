@@ -47,7 +47,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(authorize -> authorize
                         .requestMatchers(org.springframework.http.HttpMethod.OPTIONS, "/**").permitAll()
                         .requestMatchers(
-                                "/auth/**",
+                                "/auth/login",
                                 "/actuator/health",
                                 "/error",
                                 "/swagger-ui/**",
@@ -55,7 +55,10 @@ public class SecurityConfig {
                                 "/v3/api-docs/**",
                                 "/v3/api-docs.yaml")
                         .permitAll()
-                        .anyRequest().authenticated())
+                        .requestMatchers("/auth/change-password", "/menu/me").authenticated()
+                        .requestMatchers("/driver/me", "/api/driver/**", "/api/tracking/**").hasRole("DRIVER")
+                        // Deny every school administration endpoint to non-admin roles by default.
+                        .anyRequest().hasRole("SCHOOL_ADMIN"))
                 .exceptionHandling(exception -> exception
                         .authenticationEntryPoint((request, response, authException) ->
                                 response.sendError(401, "Unauthorized"))
