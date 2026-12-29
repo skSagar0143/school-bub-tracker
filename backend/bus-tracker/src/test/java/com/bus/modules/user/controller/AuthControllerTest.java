@@ -85,7 +85,7 @@ class AuthControllerTest {
         when(jwtService.parseAndValidateRefreshToken("replayed-refresh")).thenReturn(claims);
         when(claims.getSubject()).thenReturn(userId.toString());
         when(claims.getId()).thenReturn("old-jti");
-        when(userRepository.findById(userId)).thenReturn(Optional.of(user));
+        when(userRepository.findByIdForUpdate(userId)).thenReturn(Optional.of(user));
 
         assertThrows(ResponseStatusException.class,
                 () -> authController.refresh(new RefreshTokenRequest("replayed-refresh")));
