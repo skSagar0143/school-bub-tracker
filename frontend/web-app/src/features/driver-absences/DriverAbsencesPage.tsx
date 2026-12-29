@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { FormEvent } from 'react'
 import { CalendarX, RefreshCw } from 'lucide-react'
-import { api } from '../../pages/LegacyPages'
+import { api, downloadExcelReport, downloadPdfReport } from '../../pages/LegacyPages'
 import type { SchoolDriver } from '../../pages/LegacyPages'
 import { DateInput, SearchInput, SelectInput, TextArea } from '../../components/ui/FormControls'
 
@@ -110,6 +110,8 @@ export function DriverAbsencesPage({ token, setError, setNotice }: {
       <div><h2>Driver absences</h2><p>Record driver unavailability and reassign scheduled trips to an active replacement driver.</p></div>
       <div className="page-header-actions">
         <button className="button primary" type="button" onClick={() => setShowForm(true)}><CalendarX size={15}/> Record absence</button>
+        <button className="button secondary report-button" type="button" onClick={() => downloadExcelReport('driver-absences-report.xls', 'Driver Absences Report', ['Absent driver', 'Replacement driver', 'Start date', 'End date', 'Reason', 'Status'], filtered.map(absence => [driverLabel(absence.driverId), driverLabel(absence.replacementDriverId), absence.startDate, absence.endDate, absence.reason || '', absence.status]))}>Export Excel</button>
+        <button className="button secondary report-button" type="button" onClick={() => downloadPdfReport('Driver Absences Report', ['Absent driver', 'Replacement driver', 'Start date', 'End date', 'Reason', 'Status'], filtered.map(absence => [driverLabel(absence.driverId), driverLabel(absence.replacementDriverId), absence.startDate, absence.endDate, absence.reason || '', absence.status]))}>Export PDF</button>
         <button className="button secondary" type="button" onClick={() => void load()} disabled={loading}><RefreshCw size={14}/> Refresh</button>
       </div>
     </div>}
