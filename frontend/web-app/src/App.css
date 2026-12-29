@@ -677,3 +677,12 @@ html[data-theme="dark"] .driver-trip-field input{background:#101a31;color:#e8eff
 .parent-account-form input{width:100%;min-width:0;padding:10px;border:1px solid var(--panel-border,#e5eaf1);border-radius:7px;background:var(--page-bg,#f8fafc);color:var(--text-main,#273950)}
 .parent-account-form .button{min-height:38px;display:inline-flex;align-items:center;justify-content:center;gap:7px}
 @media(max-width:800px){.parent-account-form{grid-template-columns:1fr}.parent-account-form>div{grid-column:auto}}
+
+.driver-trip-operations h4{margin:20px 0 10px;color:var(--text-main,#273950);font-size:13px}
+.driver-trip-summary{display:flex;align-items:center;flex-wrap:wrap;gap:12px;padding:14px;border:1px solid var(--panel-border,#e5eaf1);border-radius:9px;background:var(--panel-bg,#fff)}
+.driver-trip-summary>strong{color:var(--text-main,#273950);font-size:13px}
+.driver-trip-summary>span{flex:1;color:var(--text-muted,#8190a5);font-size:11px}
+.driver-trip-operations .table-wrap{margin-bottom:18px}
+.driver-trip-operations .button.small{padding:6px 9px;font-size:10px}
+.driver-trip-field select{width:100%;padding:10px;border:1px solid var(--panel-border,#e5eaf1);border-radius:7px;background:var(--panel-bg,#fff);color:var(--text-main,#273950)}
+.driver-trip-field small{display:block;margin-top:6px;color:var(--text-muted,#8190a5);font-size:10px}
