@@ -141,7 +141,7 @@ export function DriversDashboard({
 
     const selectedTripId = Number(tripId)
     if (!Number.isSafeInteger(selectedTripId) || selectedTripId <= 0) {
-      setGpsError('Enter a valid active trip ID before starting GPS sharing.')
+      setGpsError('Select one of your assigned trips that is currently in progress before starting GPS sharing.')
       return
     }
 
