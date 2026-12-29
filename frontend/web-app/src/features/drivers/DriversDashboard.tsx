@@ -216,6 +216,12 @@ export function DriversDashboard({
     } finally { setTripBusy(false) }
   }
 
+  useEffect(() => {
+    if (selectedTrip?.status !== 'IN_PROGRESS') return
+    const interval = window.setInterval(() => void loadTrips(), 10000)
+    return () => window.clearInterval(interval)
+  }, [selectedTrip?.id, selectedTrip?.status, loadTrips])
+
   const formatCoordinate = (value: number | undefined) =>
     value === undefined ? '—' : value.toFixed(6)
 
