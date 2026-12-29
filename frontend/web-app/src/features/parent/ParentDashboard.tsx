@@ -9,7 +9,7 @@ type ParentChild = {
   admissionNumber: string
   className: string
   section: string | null
-  transportStatus: string
+  studentStatus: string
   activeTripId: number | null
   tripType: string | null
   tripStatus: string | null
