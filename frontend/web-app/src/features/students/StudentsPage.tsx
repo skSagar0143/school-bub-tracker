@@ -13,6 +13,7 @@ export function StudentsPage({ token, setError, setNotice }: { token: string; se
   const [editingId, setEditingId] = useState<number | null>(null)
   const [showForm, setShowForm] = useState(false)
   const [busy, setBusy] = useState(false)
+  const [generatedCredentials, setGeneratedCredentials] = useState<Array<{ fullName: string; loginId: string; temporaryPassword: string }>>([])
   const [loading, setLoading] = useState(true)
   const [search, setSearch] = useState('')
   const [selectedIds, setSelectedIds] = useState<number[]>([])
@@ -98,6 +99,7 @@ export function StudentsPage({ token, setError, setNotice }: { token: string; se
       const result = await api<Array<{ fullName: string; loginId: string; temporaryPassword: string }>>('/user/login-accounts/generate', token, {
         method: 'POST', body: JSON.stringify({ studentIds: selected.map(student => student.id), driverIds: [] }),
       })
+      setGeneratedCredentials(result)
       setSelectedIds([])
       setNotice('Login created successfully.')
       await load()
@@ -176,6 +178,18 @@ export function StudentsPage({ token, setError, setNotice }: { token: string; se
       </form>
     </section>}
 
+    {generatedCredentials.length > 0 && <section className="panel">
+      <div className="panel-heading">
+        <div><span className="section-kicker">ONE-TIME CREDENTIALS</span><h3>New login accounts</h3><p className="student-subtext">Copy and securely share these temporary credentials now. They are not stored in this screen after you close it.</p></div>
+        <div className="page-header-actions">
+          <button type="button" className="button secondary" onClick={() => { void navigator.clipboard.writeText(generatedCredentials.map(item => `${item.fullName}: ${item.loginId} / ${item.temporaryPassword}`).join('\n')) }}>Copy all</button>
+          <button type="button" className="button secondary" onClick={() => setGeneratedCredentials([])}>Hide credentials</button>
+        </div>
+      </div>
+      <div className="table-wrap"><table><thead><tr><th>Name</th><th>Login ID</th><th>Temporary password</th></tr></thead><tbody>
+        {generatedCredentials.map((item, index) => <tr key={item.loginId + index}><td>{item.fullName}</td><td><code>{item.loginId}</code></td><td><code>{item.temporaryPassword}</code></td></tr>)}
+      </tbody></table></div>
+    </section>}
     {!showForm && <>
     <section className="panel">
       <div className="panel-heading student-list-heading">
