@@ -4,6 +4,7 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.time.ZoneId;
 
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.security.access.AccessDeniedException;
@@ -30,6 +31,8 @@ import tools.jackson.databind.ObjectMapper;
 @Slf4j
 public class ParentPortalService {
 
+    private static final ZoneId SCHOOL_TIME_ZONE = ZoneId.of("Asia/Kolkata");
+
     private final UserRepository userRepository;
     private final StudentsRepository studentsRepository;
     private final TripRepository tripRepository;
@@ -54,7 +57,7 @@ public class ParentPortalService {
 
     private ParentChildResponse toResponse(StudentsEntity student) {
         List<TripEntity> activeTrips = tripRepository.findActiveTripsForStudentOnDate(
-                student.getId(), LocalDate.now());
+                student.getId(), LocalDate.now(SCHOOL_TIME_ZONE));
         TripEntity trip = activeTrips.isEmpty() ? null : activeTrips.get(0);
 
         Map<String, Object> location = trip == null ? null : readLiveLocation(trip.getId());
