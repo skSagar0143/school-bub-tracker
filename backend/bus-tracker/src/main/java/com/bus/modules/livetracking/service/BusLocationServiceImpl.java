@@ -17,6 +17,7 @@ import com.bus.modules.drivers.repository.DriversRepository;
 import com.bus.modules.livetracking.dto.BusLocationRequest;
 import com.bus.modules.livetracking.entity.BusLocationEntity;
 import com.bus.modules.livetracking.repository.BusLocationRepository;
+import com.bus.modules.livetracking.service.RouteDeviationService;
 import com.bus.modules.trips.entity.TripEntity;
 import com.bus.modules.trips.repository.TripRepository;
 
