@@ -5,33 +5,48 @@ import java.util.List;
 import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 import com.bus.modules.trips.entity.TripEntity;
 
 public interface TripRepository extends JpaRepository<TripEntity, Long> {
-	@org.springframework.data.jpa.repository.Lock(jakarta.persistence.LockModeType.PESSIMISTIC_WRITE)
-	@org.springframework.data.jpa.repository.Query("""
-			SELECT t
-			FROM TripEntity t
-			WHERE t.busAssignmentId = :busAssignmentId
-			  AND t.tripDate = :tripDate
-			  AND t.tripType = :tripType
-			""")
-	List<TripEntity> findExistingTripForUpdate(
-			@org.springframework.data.repository.query.Param("busAssignmentId") Long busAssignmentId,
-			@org.springframework.data.repository.query.Param("tripDate") LocalDate tripDate,
-			@org.springframework.data.repository.query.Param("tripType") String tripType);
+    @org.springframework.data.jpa.repository.Lock(jakarta.persistence.LockModeType.PESSIMISTIC_WRITE)
+    @Query("""
+            SELECT t
+            FROM TripEntity t
+            WHERE t.busAssignmentId = :busAssignmentId
+              AND t.tripDate = :tripDate
+              AND t.tripType = :tripType
+            """)
+    List<TripEntity> findExistingTripForUpdate(
+            @Param("busAssignmentId") Long busAssignmentId,
+            @Param("tripDate") LocalDate tripDate,
+            @Param("tripType") String tripType);
 
-	List<TripEntity> findBySchoolIdAndTripDateOrderByScheduledStartTimeAsc(Long schoolId, LocalDate tripDate);
+    @Query("""
+            SELECT t
+            FROM TripEntity t
+            JOIN TripStudentEntity ts ON ts.tripId = t.id
+            WHERE ts.studentId = :studentId
+              AND t.tripDate = :tripDate
+              AND t.status = 'IN_PROGRESS'
+            ORDER BY t.actualStartAt DESC
+            """)
+    List<TripEntity> findActiveTripsForStudentOnDate(
+            @Param("studentId") Long studentId,
+            @Param("tripDate") LocalDate tripDate);
 
-	List<TripEntity> findBySchoolIdOrderByTripDateDescScheduledStartTimeAsc(Long schoolId);
+    List<TripEntity> findBySchoolIdAndTripDateOrderByScheduledStartTimeAsc(Long schoolId, LocalDate tripDate);
 
-	Optional<TripEntity> findByIdAndSchoolId(Long id, Long schoolId);
+    List<TripEntity> findBySchoolIdOrderByTripDateDescScheduledStartTimeAsc(Long schoolId);
 
-	Optional<TripEntity> findByIdAndSchoolIdAndDriverIdAndStatus(Long id, Long schoolId, Long driverId, String status);
+    Optional<TripEntity> findByIdAndSchoolId(Long id, Long schoolId);
 
-	List<TripEntity> findBySchoolIdAndDriverIdAndTripDateBetweenAndStatus(Long schoolId, Long driverId,
-			LocalDate startDate, LocalDate endDate, String status);
+    Optional<TripEntity> findByIdAndSchoolIdAndDriverIdAndStatus(Long id, Long schoolId, Long driverId, String status);
 
-	Optional<TripEntity> findByIdAndSchoolIdAndDriverId(Long id, Long schoolId, Long driverId);
+    List<TripEntity> findBySchoolIdAndDriverIdAndTripDateBetweenAndStatus(Long schoolId, Long driverId,
+            LocalDate startDate, LocalDate endDate, String status);
+
+    Optional<TripEntity> findByIdAndSchoolIdAndDriverId(Long id, Long schoolId, Long driverId);
 }
