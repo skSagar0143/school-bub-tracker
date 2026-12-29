@@ -707,3 +707,12 @@ html[data-theme="dark"] .driver-trip-field input{background:#101a31;color:#e8eff
 .student-live-summary strong{font-size:12px;color:var(--text-main,#273950)}
 .student-live-panel>.button{display:inline-flex;align-items:center;gap:7px}
 @media(max-width:650px){.student-live-summary{grid-template-columns:1fr}}
+
+.change-password-panel{max-width:620px}
+.change-password-panel .panel-heading h3{display:flex;align-items:center;gap:8px}
+.change-password-panel .panel-heading h3 svg{color:var(--accent,#347dcc)}
+.change-password-form{display:grid;gap:14px;max-width:480px}
+.change-password-form label{display:flex;flex-direction:column;gap:6px;color:var(--text-muted,#8190a5);font-size:11px}
+.change-password-form input{width:100%;padding:11px;border:1px solid var(--panel-border,#e5eaf1);border-radius:7px;background:var(--panel-bg,#fff);color:var(--text-main,#273950)}
+.change-password-form .footnote{display:flex;align-items:center;gap:7px;margin:0}
+.change-password-form .button{justify-self:start}
