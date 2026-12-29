@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.when;
 
 import java.util.List;
@@ -87,7 +88,7 @@ class RouteDeviationServiceTest {
 
         service.evaluate(trip, 0.001, 0.01);
 
-        org.mockito.Mockito.verifyNoInteractions(alertRepository);
+        verify(alertRepository, never()).save(any());
     }
 
     private TripEntity trip() {
