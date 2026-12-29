@@ -120,8 +120,8 @@ export function DriverAbsencesPage({ token, setError, setNotice }: {
         <div className="form-grid">
           <label className="field"><span>Absent driver *</span><SelectInput required value={driverId} onChange={event => { setDriverId(event.target.value); setReplacementDriverId('') }}><option value="">Select active driver</option>{activeDrivers.map(driver => <option key={driver.id} value={driver.id}>{driver.firstName} {driver.lastName || ''} · {driver.driverCode}</option>)}</SelectInput></label>
           <label className="field"><span>Replacement driver *</span><SelectInput required value={replacementDriverId} onChange={event => setReplacementDriverId(event.target.value)}><option value="">Select replacement driver</option>{replacementOptions.map(driver => <option key={driver.id} value={driver.id}>{driver.firstName} {driver.lastName || ''} · {driver.driverCode}</option>)}</SelectInput></label>
-          <label className="field"><span>Start date *</span><DateInput value={startDate} onChange={setStartDate}/></label>
-          <label className="field"><span>End date *</span><DateInput value={endDate} onChange={setEndDate}/></label>
+          <label className="field"><span>Start date *</span><DateInput value={startDate} onChange={event => setStartDate(event.target.value)}/></label>
+          <label className="field"><span>End date *</span><DateInput value={endDate} onChange={event => setEndDate(event.target.value)}/></label>
           <label className="field field-wide"><span>Reason</span><TextArea rows={3} maxLength={500} value={reason} onChange={event => setReason(event.target.value)} placeholder="Optional reason for the absence"/></label>
         </div>
         <p className="footnote">Scheduled trips in this date range will be transferred to the replacement driver. An absence cannot be recorded while the original driver has an in-progress trip in the selected range.</p>
