@@ -11,7 +11,7 @@ public record ParentChildResponse(
         String admissionNumber,
         String className,
         String section,
-        String transportStatus,
+        String studentStatus,
         Long activeTripId,
         String tripType,
         String tripStatus,
