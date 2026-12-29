@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { Navigate } from 'react-router-dom'
 import type { UserRole, LoginUser, Menu, Driver, School } from '../../pages/LegacyPages'
 import { api, flattenMenus, iconFor } from '../../pages/LegacyPages'
-import { Activity, ArrowUpRight, Bell, BusFront, Building2, CalendarDays, ChevronRight, Clock3, GraduationCap, MapPinned, RefreshCw, Route, ShieldCheck, Users } from 'lucide-react'
+import { Activity, ArrowUpRight, BusFront, Building2, ChevronRight, RefreshCw, ShieldCheck, Users } from 'lucide-react'
 
 type DashboardBus = { id: number; status: string }
 type DashboardStudent = { id: number; status: string }
@@ -17,7 +17,6 @@ export function DashboardPage({ user, path, token, menus, navigate, setError }: 
   const [routes, setRoutes] = useState<DashboardRoute[]>([])
   const [trips, setTrips] = useState<DashboardTrip[]>([])
   const [dataLoading, setDataLoading] = useState(user.role === 'SCHOOL_ADMIN')
-  const today = new Intl.DateTimeFormat('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date())
 
   const loadAdminOverview = useCallback(async () => {
     if (user.role !== 'SCHOOL_ADMIN') return
