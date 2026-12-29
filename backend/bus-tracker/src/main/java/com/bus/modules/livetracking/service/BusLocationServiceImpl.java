@@ -36,6 +36,7 @@ public class BusLocationServiceImpl implements BusLocationService {
 	private final BusLocationRepository busLocationRepository;
 	private final StringRedisTemplate redisTemplate;
 	private final ObjectMapper objectMapper;
+	private final RouteDeviationService routeDeviationService;
 
 	@Override
 	public void updateDriverLocation(UUID userId, BusLocationRequest request) {
@@ -95,6 +96,7 @@ public class BusLocationServiceImpl implements BusLocationService {
 		// in BusLocationEntity.
 		BusLocationEntity savedLocation = busLocationRepository.save(location);
 		updateLatestLocationInRedis(savedLocation);
+		routeDeviationService.evaluate(trip, request.getLatitude().doubleValue(), request.getLongitude().doubleValue());
 	}
 
 	private void updateLatestLocationInRedis(BusLocationEntity location) {
