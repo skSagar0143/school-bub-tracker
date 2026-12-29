@@ -28,8 +28,9 @@ public class UserService {
     private final CredentialEncryptionService credentialEncryptionService;
 
     public User createUser(CreateUserRequest request) {
-        if (request.role() == UserRole.SCHOOL_ADMIN) {
-            throw new IllegalArgumentException("School Admin accounts can only be provisioned during initial setup.");
+        if (request.role() != UserRole.DRIVER && request.role() != UserRole.STUDENT
+                && request.role() != UserRole.PARENT) {
+            throw new IllegalArgumentException("Only DRIVER, STUDENT and PARENT accounts can be created here.");
         }
         if (userRepository.existsByEmailIgnoreCase(request.email().trim())) {
             throw new IllegalArgumentException("An account with this email already exists.");
