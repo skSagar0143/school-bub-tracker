@@ -19,6 +19,7 @@ type TripStudent = {
   stopId: number; stopName: string; status: TripStudentStatus
   boardedAt: string | null; droppedAt: string | null; remarks: string | null
 }
+type TripLocationAlert = { id: number; tripId: number; busId: number; driverId: number; latitude: number; longitude: number; deviationMeters: number; status: 'OPEN' | 'RESOLVED'; createdAt: string; resolvedAt: string | null }
 type Trip = {
   id: number; schoolId: number; tripScheduleId: number; busAssignmentId: number; busId: number
   routeId: number; driverAssignmentId: number | null; driverId: number | null
@@ -42,6 +43,7 @@ export function TripsPage({ token, setError, setNotice }: Props) {
   const [tripDate, setTripDate] = useState(today())
   const [search, setSearch] = useState('')
   const [selectedTripId, setSelectedTripId] = useState<number | null>(null)
+  const [trackingAlerts, setTrackingAlerts] = useState<TripLocationAlert[]>([])
   const [openActionMenuId, setOpenActionMenuId] = useState<number | null>(null)
   const [loading, setLoading] = useState(true)
   const [generating, setGenerating] = useState(false)
@@ -96,6 +98,26 @@ export function TripsPage({ token, setError, setNotice }: Props) {
     item.tripType, item.status, item.tripDate, item.scheduledStartTime,
   ].join(' ').toLowerCase().includes(search.toLowerCase())), [trips, buses, routes, drivers, search])
   const selectedTrip = trips.find(item => item.id === selectedTripId) || null
+
+  useEffect(() => {
+    if (!selectedTripId) {
+      setTrackingAlerts([])
+      return
+    }
+    let active = true
+    const loadAlerts = async () => {
+      try {
+        const rows = await api<TripLocationAlert[]>(`/api/trips/${selectedTripId}/alerts`, token)
+        if (active) setTrackingAlerts(rows)
+      } catch (error) {
+        if (active) setError(error instanceof Error ? error.message : 'Unable to load tracking alerts.')
+      }
+    }
+    void loadAlerts()
+    const interval = window.setInterval(() => void loadAlerts(), 15000)
+    return () => { active = false; window.clearInterval(interval) }
+  }, [selectedTripId, token, setError])
+
   const [clockNow, setClockNow] = useState(Date.now())
 
   useEffect(() => {
@@ -310,6 +332,11 @@ export function TripsPage({ token, setError, setNotice }: Props) {
           {!readiness.ready && <p className="trip-readiness-note">Resolve the required items in Bus Assignment, Driver Assignment, Route Stops, or Student Transport Assignment, then refresh this page. Starting is disabled until every check passes.</p>}
         </div>
       })()}
+      <section className="trip-tracking-alerts">
+        <div className="trip-readiness-heading"><div><span className="section-kicker">GPS MONITORING</span><h4>Route deviation alerts</h4></div><span className="status-pill pending">{trackingAlerts.filter(alert => alert.status === 'OPEN').length} open</span></div>
+        {trackingAlerts.length === 0 ? <p className="footnote">No route deviation alerts have been recorded for this trip.</p> : <div className="trip-alert-list">{trackingAlerts.map(alert => <article className={alert.status === 'OPEN' ? 'trip-alert-item is-open' : 'trip-alert-item'} key={alert.id}><div><strong>{alert.status === 'OPEN' ? 'Bus is outside the planned route' : 'Route deviation resolved'}</strong><span>{Math.round(alert.deviationMeters)} m from planned route · {new Date(alert.createdAt).toLocaleString()}</span></div><a href={`https://www.google.com/maps?q=${alert.latitude},${alert.longitude}`} target="_blank" rel="noreferrer">View location</a></article>)}</div>}
+        <p className="footnote">Alerts are created when GPS is more than the configured threshold away from the route line between stops with coordinates. The alert resolves when the bus returns within range.</p>
+      </section>
       <div className="trip-detail-grid">
         <div>
           <h4><RouteIcon size={16}/> Trip stops ({selectedTrip.stops.length})</h4>
