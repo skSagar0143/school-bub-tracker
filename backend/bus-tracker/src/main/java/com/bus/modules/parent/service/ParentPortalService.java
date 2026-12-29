@@ -16,6 +16,7 @@ import com.bus.modules.students.entity.StudentsEntity;
 import com.bus.modules.students.repository.StudentsRepository;
 import com.bus.modules.trips.entity.TripEntity;
 import com.bus.modules.trips.repository.TripRepository;
+import com.bus.modules.trips.repository.TripStopRepository;
 import com.bus.modules.user.entity.User;
 import com.bus.modules.user.entity.UserRole;
 import com.bus.modules.user.repository.UserRepository;
@@ -36,6 +37,7 @@ public class ParentPortalService {
     private final UserRepository userRepository;
     private final StudentsRepository studentsRepository;
     private final TripRepository tripRepository;
+    private final TripStopRepository tripStopRepository;
     private final StringRedisTemplate redisTemplate;
     private final ObjectMapper objectMapper;
 
@@ -61,6 +63,12 @@ public class ParentPortalService {
         TripEntity trip = activeTrips.isEmpty() ? null : activeTrips.get(0);
 
         Map<String, Object> location = trip == null ? null : readLiveLocation(trip.getId());
+        List<com.bus.modules.trips.entity.TripStopEntity> stops = trip == null ? List.of()
+                : tripStopRepository.findByTripIdOrderByStopOrderAsc(trip.getId());
+        String currentStopName = stops.stream().filter(stop -> "ARRIVED".equals(stop.getStatus()))
+                .map(com.bus.modules.trips.entity.TripStopEntity::getStopName).findFirst().orElse(null);
+        String nextStopName = stops.stream().filter(stop -> "PENDING".equals(stop.getStatus()))
+                .map(com.bus.modules.trips.entity.TripStopEntity::getStopName).findFirst().orElse(null);
 
         return new ParentChildResponse(
                 student.getId(),
@@ -73,6 +81,8 @@ public class ParentPortalService {
                 trip == null ? null : trip.getId(),
                 trip == null ? null : trip.getTripType(),
                 trip == null ? null : trip.getStatus(),
+                currentStopName,
+                nextStopName,
                 trip == null ? null : trip.getTripDate(),
                 trip == null ? null : trip.getActualStartAt(),
                 location);
