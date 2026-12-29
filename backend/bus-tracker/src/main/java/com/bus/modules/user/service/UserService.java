@@ -81,6 +81,7 @@ public class UserService {
             throw new IllegalArgumentException("School Admin account cannot be deleted.");
         }
         user.setEnabled(false);
+        user.setRefreshTokenId(null);
         userRepository.save(user);
     }
 
@@ -92,6 +93,7 @@ public class UserService {
         }
         String temporaryPassword = Integer.toString(100000 + RANDOM.nextInt(900000));
         user.setPasswordHash(passwordEncoder.encode(temporaryPassword));
+        user.setRefreshTokenId(null);
         user.setPasswordDisplayEncrypted(credentialEncryptionService.encrypt(temporaryPassword));
         userRepository.save(user);
         return new ResetPasswordResponse(user.getLoginId(), temporaryPassword);
@@ -103,6 +105,7 @@ public class UserService {
             throw new IllegalArgumentException("School Admin status cannot be changed from User Management.");
         }
         user.setEnabled(enabled);
+        if (!enabled) user.setRefreshTokenId(null);
         return userRepository.save(user);
     }
 }
