@@ -81,8 +81,8 @@ public class RouteDeviationService {
     }
 
     @Transactional(readOnly = true)
-    public List<TripLocationAlertResponse> getAlerts(Long tripId) {
-        if (!tripRepository.existsById(tripId)) {
+    public List<TripLocationAlertResponse> getAlerts(Long tripId, Long schoolId) {
+        if (tripRepository.findByIdAndSchoolId(tripId, schoolId).isEmpty()) {
             throw new IllegalArgumentException("Trip not found.");
         }
         return alertRepository.findByTripIdOrderByCreatedAtDesc(tripId)
