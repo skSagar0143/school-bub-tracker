@@ -4,12 +4,15 @@ import java.util.List;
 import java.util.UUID;
 
 import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
+import io.jsonwebtoken.Claims;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.access.prepost.PreAuthorize;
 
 import com.bus.modules.user.dto.LoginRequest;
+import com.bus.modules.user.dto.RefreshTokenRequest;
 import com.bus.modules.user.dto.ChangePasswordRequest;
 import com.bus.modules.user.dto.LoginResponse;
 import com.bus.modules.user.dto.UserResponse;
@@ -42,6 +45,7 @@ public class AuthController {
         }
         user.setPasswordHash(passwordEncoder.encode(request.newPassword()));
         user.setPasswordDisplayEncrypted(null);
+        user.setRefreshTokenId(null);
         userRepository.save(user);
     }
 
@@ -66,7 +70,54 @@ public class AuthController {
 
         String subject = user.getId().toString();
         String authority = "ROLE_" + user.getRole().name();
+        String refreshToken = jwtService.generateRefreshToken(subject);
+        user.setRefreshTokenId(jwtService.parseAndValidateRefreshToken(refreshToken).getId());
+        userRepository.save(user);
         return new LoginResponse("Bearer", jwtService.generateAccessToken(subject, List.of(authority)),
-                jwtService.generateRefreshToken(subject), 900, UserResponse.from(user));
+                refreshToken, 900, UserResponse.from(user));
+    }
+
+    @PostMapping("/refresh")
+    @ResponseStatus(HttpStatus.OK)
+    @Operation(summary = "Rotate a refresh token and issue a new access token")
+    public LoginResponse refresh(@Valid @RequestBody RefreshTokenRequest request) {
+        try {
+            Claims claims = jwtService.parseAndValidateRefreshToken(request.refreshToken());
+            UUID userId = UUID.fromString(claims.getSubject());
+            User user = userRepository.findById(userId)
+                    .filter(User::isEnabled)
+                    .orElseThrow(() -> new IllegalArgumentException("Account is unavailable."));
+            if (user.getRefreshTokenId() == null || !user.getRefreshTokenId().equals(claims.getId())) {
+                throw new IllegalArgumentException("Refresh token has already been used or revoked.");
+            }
+
+            String subject = user.getId().toString();
+            String authority = "ROLE_" + user.getRole().name();
+            String nextRefreshToken = jwtService.generateRefreshToken(subject);
+            user.setRefreshTokenId(jwtService.parseAndValidateRefreshToken(nextRefreshToken).getId());
+            userRepository.save(user);
+            return new LoginResponse("Bearer", jwtService.generateAccessToken(subject, List.of(authority)),
+                    nextRefreshToken, 900, UserResponse.from(user));
+        } catch (Exception exception) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Refresh token is invalid, expired or revoked.");
+        }
+    }
+
+    @PostMapping("/logout")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @Operation(summary = "Revoke the current refresh token")
+    public void logout(@Valid @RequestBody RefreshTokenRequest request) {
+        try {
+            Claims claims = jwtService.parseAndValidateRefreshToken(request.refreshToken());
+            UUID userId = UUID.fromString(claims.getSubject());
+            userRepository.findById(userId).ifPresent(user -> {
+                if (claims.getId().equals(user.getRefreshTokenId())) {
+                    user.setRefreshTokenId(null);
+                    userRepository.save(user);
+                }
+            });
+        } catch (Exception ignored) {
+            // Logout is intentionally idempotent and does not reveal token validity.
+        }
     }
 }
