@@ -113,13 +113,56 @@ export function downloadPdfReport(title: string, headers: string[], rows: (strin
   popup.document.close()
 }
 
+let refreshInFlight: Promise<string | null> | null = null
+
+async function refreshSessionAccessToken(): Promise<string | null> {
+  if (refreshInFlight) return refreshInFlight
+  refreshInFlight = (async () => {
+    const refreshToken = sessionStorage.getItem('refreshToken')
+    if (!refreshToken) return null
+    try {
+      const response = await fetch(`${API_BASE}/auth/refresh`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ refreshToken }),
+      })
+      if (!response.ok) return null
+      const result = await response.json() as LoginResponse
+      sessionStorage.setItem('accessToken', result.accessToken)
+      sessionStorage.setItem('refreshToken', result.refreshToken)
+      window.dispatchEvent(new CustomEvent('schoolroute:token-refreshed', {
+        detail: { accessToken: result.accessToken },
+      }))
+      return result.accessToken
+    } catch {
+      return null
+    }
+  })().finally(() => { refreshInFlight = null })
+  return refreshInFlight
+}
+
 export async function api<T>(path: string, token: string, options: RequestInit = {}): Promise<T> {
-  const response = await fetch(`${API_BASE}${path}`, {
+  const send = (bearerToken: string) => fetch(`${API_BASE}${path}`, {
     ...options,
-    headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}), ...options.headers },
+    headers: {
+      'Content-Type': 'application/json',
+      ...(bearerToken ? { Authorization: `Bearer ${bearerToken}` } : {}),
+      ...options.headers,
+    },
   })
-  if (response.status === 401 && token) {
-    // Let the application clear the expired session and return to the login page.
+
+  let activeToken = token ? (sessionStorage.getItem('accessToken') || token) : ''
+  let response = await send(activeToken)
+
+  if (response.status === 401 && activeToken && path !== '/auth/refresh' && path !== '/auth/logout') {
+    const refreshedToken = await refreshSessionAccessToken()
+    if (refreshedToken) {
+      activeToken = refreshedToken
+      response = await send(activeToken)
+    }
+  }
+
+  if (response.status === 401 && activeToken) {
     window.dispatchEvent(new Event('schoolroute:session-expired'))
     throw new Error('SESSION_EXPIRED')
   }
