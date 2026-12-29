@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { FormEvent } from 'react'
 import { Monitor, Moon, Sun, ShieldCheck, UserRound } from 'lucide-react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { api, withStudentMenu, flattenMenus, pageTitle } from './pages/LegacyPages'
+import { API_BASE, api, withStudentMenu, flattenMenus, pageTitle } from './pages/LegacyPages'
 import { LoginPage } from './features/auth/LoginPage'
 import { MenuItem } from './components/navigation/MenuItem'
 import type { LoginResponse, LoginUser, Menu, MenuResponse, School, ThemeMode } from './pages/LegacyPages'
@@ -175,6 +175,15 @@ function App() {
       localStorage.removeItem(menuCacheKey(user))
       localStorage.removeItem(schoolCacheKey(user))
     }
+    const refreshToken = sessionStorage.getItem('refreshToken')
+    if (refreshToken) {
+      void fetch(`${API_BASE}/auth/logout`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ refreshToken }),
+      }).catch(() => undefined)
+    }
+    sessionStorage.removeItem('refreshToken')
     sessionStorage.removeItem('accessToken')
     sessionStorage.removeItem('currentUser')
     setToken('')
@@ -186,13 +195,21 @@ function App() {
   }
 
   useEffect(() => {
+    const handleTokenRefreshed = (event: Event) => {
+      const accessToken = (event as CustomEvent<{ accessToken: string }>).detail?.accessToken
+      if (accessToken) setToken(accessToken)
+    }
+    window.addEventListener('schoolroute:token-refreshed', handleTokenRefreshed)
     const handleSessionExpired = () => {
       // Expired access token: clear the local session and show the login page.
       logout()
       setToast(null)
     }
     window.addEventListener('schoolroute:session-expired', handleSessionExpired)
-    return () => window.removeEventListener('schoolroute:session-expired', handleSessionExpired)
+    return () => {
+      window.removeEventListener('schoolroute:token-refreshed', handleTokenRefreshed)
+      window.removeEventListener('schoolroute:session-expired', handleSessionExpired)
+    }
   }, [user])
 
   async function handleLogin(event: FormEvent<HTMLFormElement>) {
@@ -201,6 +218,7 @@ function App() {
     try {
       const result = await api<LoginResponse>('/auth/login', '', { method: 'POST', body: JSON.stringify({ loginId: loginId.trim(), password: loginPassword }) })
       sessionStorage.setItem('accessToken', result.accessToken)
+      sessionStorage.setItem('refreshToken', result.refreshToken)
       sessionStorage.setItem('currentUser', JSON.stringify(result.user))
       setToken(result.accessToken); setUser(result.user); setUserMenuOpen(false)
       const menuResult = await api<MenuResponse>('/menu/me', result.accessToken)
