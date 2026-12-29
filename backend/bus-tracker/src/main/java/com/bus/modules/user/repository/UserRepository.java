@@ -14,7 +14,7 @@ import com.bus.modules.user.entity.UserRole;
 
 public interface UserRepository extends JpaRepository<User, UUID> {
     @Lock(LockModeType.PESSIMISTIC_WRITE)
-    @Query("select user from User user where user.id = :id")
+    @Query("select u from User u where u.id = :id")
     Optional<User> findByIdForUpdate(@Param("id") UUID id);
 
     Optional<User> findByEmailIgnoreCase(String email);
