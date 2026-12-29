@@ -19,6 +19,7 @@ type TripStudent = {
   stopId: number; stopName: string; status: TripStudentStatus
   boardedAt: string | null; droppedAt: string | null; remarks: string | null
 }
+type TripLiveLocation = { latitude: number; longitude: number; accuracy: number | null; speed: number | null; recordedAt: string }
 type TripLocationAlert = { id: number; tripId: number; busId: number; driverId: number; latitude: number; longitude: number; deviationMeters: number; status: 'OPEN' | 'RESOLVED'; createdAt: string; resolvedAt: string | null }
 type Trip = {
   id: number; schoolId: number; tripScheduleId: number; busAssignmentId: number; busId: number
@@ -44,6 +45,7 @@ export function TripsPage({ token, setError, setNotice }: Props) {
   const [search, setSearch] = useState('')
   const [selectedTripId, setSelectedTripId] = useState<number | null>(null)
   const [trackingAlerts, setTrackingAlerts] = useState<TripLocationAlert[]>([])
+  const [liveLocation, setLiveLocation] = useState<TripLiveLocation | null>(null)
   const [openActionMenuId, setOpenActionMenuId] = useState<number | null>(null)
   const [loading, setLoading] = useState(true)
   const [generating, setGenerating] = useState(false)
@@ -117,6 +119,25 @@ export function TripsPage({ token, setError, setNotice }: Props) {
     const interval = window.setInterval(() => void loadAlerts(), 15000)
     return () => { active = false; window.clearInterval(interval) }
   }, [selectedTripId, token, setError])
+
+  useEffect(() => {
+    if (!selectedTripId || selectedTrip?.status !== 'IN_PROGRESS') {
+      setLiveLocation(null)
+      return
+    }
+    let active = true
+    const loadLocation = async () => {
+      try {
+        const location = await api<TripLiveLocation>(`/api/trips/${selectedTripId}/location`, token)
+        if (active) setLiveLocation(location)
+      } catch {
+        if (active) setLiveLocation(null)
+      }
+    }
+    void loadLocation()
+    const interval = window.setInterval(() => void loadLocation(), 10000)
+    return () => { active = false; window.clearInterval(interval) }
+  }, [selectedTripId, selectedTrip?.status, token])
 
   const [clockNow, setClockNow] = useState(Date.now())
 
@@ -332,6 +353,10 @@ export function TripsPage({ token, setError, setNotice }: Props) {
           {!readiness.ready && <p className="trip-readiness-note">Resolve the required items in Bus Assignment, Driver Assignment, Route Stops, or Student Transport Assignment, then refresh this page. Starting is disabled until every check passes.</p>}
         </div>
       })()}
+      {selectedTrip.status === 'IN_PROGRESS' && <section className="trip-live-location">
+        <div className="trip-readiness-heading"><div><span className="section-kicker">LIVE GPS</span><h4>Current bus location</h4></div><span className={`status-pill ${liveLocation ? 'active' : 'pending'}`}>{liveLocation ? 'GPS RECEIVED' : 'WAITING FOR GPS'}</span></div>
+        {liveLocation ? <div className="trip-live-location-details"><div><span>Latitude</span><strong>{liveLocation.latitude.toFixed(6)}</strong></div><div><span>Longitude</span><strong>{liveLocation.longitude.toFixed(6)}</strong></div><div><span>Accuracy</span><strong>{liveLocation.accuracy == null ? '—' : `${Math.round(liveLocation.accuracy)} m`}</strong></div><div><span>Last update</span><strong>{new Date(liveLocation.recordedAt).toLocaleString()}</strong></div><a className="button secondary small" href={`https://www.google.com/maps?q=${liveLocation.latitude},${liveLocation.longitude}`} target="_blank" rel="noreferrer">Open map</a></div> : <p className="footnote">No recent driver GPS location is available. Confirm that the driver has started sharing location.</p>}
+      </section>}
       <section className="trip-tracking-alerts">
         <div className="trip-readiness-heading"><div><span className="section-kicker">GPS MONITORING</span><h4>Route deviation alerts</h4></div><span className="status-pill pending">{trackingAlerts.filter(alert => alert.status === 'OPEN').length} open</span></div>
         {trackingAlerts.length === 0 ? <p className="footnote">No route deviation alerts have been recorded for this trip.</p> : <div className="trip-alert-list">{trackingAlerts.map(alert => <article className={alert.status === 'OPEN' ? 'trip-alert-item is-open' : 'trip-alert-item'} key={alert.id}><div><strong>{alert.status === 'OPEN' ? 'Bus is outside the planned route' : 'Route deviation resolved'}</strong><span>{Math.round(alert.deviationMeters)} m from planned route · {new Date(alert.createdAt).toLocaleString()}</span></div><a href={`https://www.google.com/maps?q=${alert.latitude},${alert.longitude}`} target="_blank" rel="noreferrer">View location</a></article>)}</div>}
