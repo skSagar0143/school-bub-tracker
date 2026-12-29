@@ -32,6 +32,7 @@ function readCachedMenus(currentUser: LoginUser): CachedMenuResponse | null {
       !Array.isArray(cached.menus)
     ) return null
     cached.menus = withStudentMenu(cached.menus, currentUser.role)
+    if (currentUser.role === 'DRIVER') cached.defaultPath = '/driver/dashboard'
     if (currentUser.role === 'PARENT') cached.defaultPath = '/parent/dashboard'
     if (currentUser.role === 'STUDENT') cached.defaultPath = '/student/dashboard'
     return cached
@@ -66,7 +67,7 @@ function saveCachedMenus(currentUser: LoginUser, result: MenuResponse) {
   const cached: CachedMenuResponse = {
     userId: currentUser.id,
     role: currentUser.role,
-    defaultPath: currentUser.role === 'PARENT' ? '/parent/dashboard' : currentUser.role === 'STUDENT' ? '/student/dashboard' : (result.defaultPath || '/'),
+    defaultPath: currentUser.role === 'DRIVER' ? '/driver/dashboard' : currentUser.role === 'PARENT' ? '/parent/dashboard' : currentUser.role === 'STUDENT' ? '/student/dashboard' : (result.defaultPath || '/'),
     menus: withStudentMenu(result.menus || [], currentUser.role),
   }
   localStorage.setItem(menuCacheKey(currentUser), JSON.stringify(cached))
