@@ -14,6 +14,10 @@ import {
   Square,
 } from 'lucide-react'
 
+type DriverTripStop = { id: number; stopName: string; stopOrder: number; estimatedArrivalTime: string | null; status: string }
+type DriverTripStudent = { id: number; studentName: string; admissionNumber: string; className: string | null; section: string | null; stopId: number; stopName: string; status: string }
+type DriverTrip = { id: number; busId: number; routeId: number; tripType: string; tripDate: string; scheduledStartTime: string; status: string; stops: DriverTripStop[]; students: DriverTripStudent[] }
+
 type GPSPosition = {
   latitude: number
   longitude: number
@@ -32,6 +36,19 @@ export function DriversDashboard({
   const [driver, setDriver] = useState<SchoolDriver | null>(null)
   const [loading, setLoading] = useState(true)
   const [tripId, setTripId] = useState('')
+  const [trips, setTrips] = useState<DriverTrip[]>([])
+  const [tripBusy, setTripBusy] = useState(false)
+  const selectedTrip = trips.find(trip => String(trip.id) === tripId) || null
+
+  const loadTrips = useCallback(async () => {
+    try {
+      const result = await api<DriverTrip[]>('/api/driver/trips/today', token)
+      setTrips(result)
+      setTripId(current => result.some(trip => String(trip.id) === current) ? current : (result[0] ? String(result[0].id) : ''))
+    } catch (error) {
+      setError(error instanceof Error ? error.message : 'Unable to load today\'s assigned trips.')
+    }
+  }, [token, setError])
   const [sharing, setSharing] = useState(false)
   const [position, setPosition] = useState<GPSPosition | null>(null)
   const [gpsError, setGpsError] = useState('')
@@ -47,18 +64,18 @@ export function DriversDashboard({
   useEffect(() => {
     let cancelled = false
 
-    api<SchoolDriver>('/driver/me', token)
-      .then(data => {
-        if (!cancelled) setDriver(data)
-      })
-      .catch(error => {
+    Promise.all([api<SchoolDriver>('/driver/me', token), api<DriverTrip[]>('/api/driver/trips/today', token)])
+      .then(([profile, assignedTrips]) => {
         if (!cancelled) {
-          setError(error instanceof Error ? error.message : 'Unable to load your driver profile.')
+          setDriver(profile)
+          setTrips(assignedTrips)
+          setTripId(assignedTrips[0] ? String(assignedTrips[0].id) : '')
         }
       })
-      .finally(() => {
-        if (!cancelled) setLoading(false)
+      .catch(error => {
+        if (!cancelled) setError(error instanceof Error ? error.message : 'Unable to load your driver workspace.')
       })
+      .finally(() => { if (!cancelled) setLoading(false) })
 
     return () => {
       cancelled = true
@@ -183,6 +200,19 @@ export function DriversDashboard({
     return () => stopSharing()
   }, [stopSharing])
 
+  async function operateTrip(path: string, body: unknown, successMessage: string) {
+    if (!selectedTrip) return
+    setTripBusy(true)
+    try {
+      await api<DriverTrip>(path, token, { method: 'PATCH', body: JSON.stringify(body) })
+      await loadTrips()
+      setGpsError('')
+      setLastSentAt(current => current)
+    } catch (error) {
+      setGpsError(error instanceof Error ? error.message : 'Unable to update trip.')
+    } finally { setTripBusy(false) }
+  }
+
   const formatCoordinate = (value: number | undefined) =>
     value === undefined ? '—' : value.toFixed(6)
 
@@ -236,16 +266,11 @@ export function DriversDashboard({
         </div>
 
         <label className="driver-trip-field">
-          <span>Active trip ID</span>
-          <input
-            type="number"
-            min="1"
-            step="1"
-            value={tripId}
-            onChange={event => setTripId(event.target.value)}
-            placeholder="Enter the trip ID assigned to you"
-            disabled={sharing}
-          />
+          <span>Today's assigned trip</span>
+          <select value={tripId} onChange={event => setTripId(event.target.value)} disabled={sharing || trips.length === 0}>
+            {trips.map(trip => <option key={trip.id} value={trip.id}>#{trip.id} · {trip.tripType} · {trip.scheduledStartTime.slice(0, 5)} · {trip.status}</option>)}
+          </select>
+          {trips.length === 0 && <small>No trips are assigned to you for today.</small>}
         </label>
 
         <div className="driver-live-actions">
@@ -254,7 +279,7 @@ export function DriversDashboard({
               type="button"
               className="button primary"
               onClick={startSharing}
-              disabled={loading || driver?.status !== 'ACTIVE'}
+              disabled={loading || driver?.status !== 'ACTIVE' || !selectedTrip || selectedTrip.status !== 'IN_PROGRESS'}
             >
               <Play size={15} /> Start GPS sharing
             </button>
@@ -294,6 +319,22 @@ export function DriversDashboard({
           Browser GPS may pause when the phone is locked or the browser is in the background. This version is intended for foreground testing.
         </p>
       </div>
+    </section>
+
+    <section className="panel driver-trip-operations">
+      <div className="panel-heading"><div><span className="section-kicker">TODAY'S ASSIGNMENT</span><h3>Trip operations</h3></div><button className="button secondary" type="button" onClick={() => void loadTrips()} disabled={tripBusy}><RefreshCw size={14}/> Refresh</button></div>
+      {!selectedTrip ? <div className="empty-cell">No trip is assigned to your driver account for today.</div> : <>
+        <div className="driver-trip-summary"><strong>Trip #{selectedTrip.id} · {selectedTrip.tripType}</strong><span>{selectedTrip.status} · {selectedTrip.scheduledStartTime.slice(0, 5)}</span>
+          {selectedTrip.status === 'SCHEDULED' && <button className="button primary" disabled={tripBusy} onClick={() => void operateTrip(`/api/driver/trips/${selectedTrip.id}/status`, { status: 'IN_PROGRESS' }, 'Trip started')}>Start trip</button>}
+          {selectedTrip.status === 'IN_PROGRESS' && <button className="button secondary" disabled={tripBusy} onClick={() => void operateTrip(`/api/driver/trips/${selectedTrip.id}/status`, { status: 'COMPLETED' }, 'Trip completed')}>Complete trip</button>}
+        </div>
+        <h4>Route stops</h4><div className="table-wrap"><table><thead><tr><th>Stop</th><th>ETA</th><th>Status</th><th>Action</th></tr></thead><tbody>
+          {selectedTrip.stops.map(stop => <tr key={stop.id}><td>{stop.stopOrder}. {stop.stopName}</td><td>{stop.estimatedArrivalTime?.slice(0,5) || '—'}</td><td>{stop.status}</td><td>{stop.status === 'PENDING' && <><button className="button secondary small" disabled={tripBusy} onClick={() => void operateTrip(`/api/driver/trips/${selectedTrip.id}/stops/${stop.id}/status`, {status:'ARRIVED'}, 'Stop arrived')}>Arrived</button> <button className="button secondary small" disabled={tripBusy} onClick={() => void operateTrip(`/api/driver/trips/${selectedTrip.id}/stops/${stop.id}/status`, {status:'SKIPPED'}, 'Stop skipped')}>Skip</button></>}{stop.status === 'ARRIVED' && <button className="button secondary small" disabled={tripBusy || selectedTrip.students.some(student => student.stopId === stop.id && student.status === 'WAITING')} onClick={() => void operateTrip(`/api/driver/trips/${selectedTrip.id}/stops/${stop.id}/status`, {status:'DEPARTED'}, 'Stop departed')}>Departed</button>}</td></tr>)}
+        </tbody></table></div>
+        <h4>Students at stops</h4><div className="table-wrap"><table><thead><tr><th>Student</th><th>Stop</th><th>Status</th><th>Action</th></tr></thead><tbody>
+          {selectedTrip.students.map(student => <tr key={student.id}><td>{student.studentName}<small className="table-subtext">{student.admissionNumber} · {student.className || ''} {student.section || ''}</small></td><td>{student.stopName}</td><td>{student.status}</td><td>{student.status === 'WAITING' && <><button className="button secondary small" disabled={tripBusy || !selectedTrip.stops.some(stop => stop.id === student.stopId && stop.status === 'ARRIVED')} onClick={() => void operateTrip(`/api/driver/trips/${selectedTrip.id}/students/${student.id}/status`, {status:selectedTrip.tripType === 'PICKUP' ? 'BOARDED' : 'DROPPED'}, 'Student status updated')}>{selectedTrip.tripType === 'PICKUP' ? 'Boarded' : 'Dropped'}</button> <button className="button secondary small" disabled={tripBusy || !selectedTrip.stops.some(stop => stop.id === student.stopId && stop.status === 'ARRIVED')} onClick={() => void operateTrip(`/api/driver/trips/${selectedTrip.id}/students/${student.id}/status`, {status:'ABSENT'}, 'Student marked absent')}>Absent</button></>}</td></tr>)}
+        </tbody></table></div>
+      </>}
     </section>
 
     <section className="panel">
