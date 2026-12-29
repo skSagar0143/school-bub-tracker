@@ -181,6 +181,7 @@ export function Detail({ label, value }: { label: string; value: string | null |
 
 
 export function withStudentMenu(items: Menu[], role?: UserRole): Menu[] {
+  if (role === 'STUDENT') return [{ id: -201, name: 'Student Dashboard', path: '/student/dashboard', icon: 'bus', sequences: 1, subMenus: [] }]
   if (role === 'PARENT') return [{ id: -200, name: 'Parent Dashboard', path: '/parent/dashboard', icon: 'bus', sequences: 1, subMenus: [] }]
   if (role !== 'SCHOOL_ADMIN') return items
   const normalized = items.map(menu => {
