@@ -32,6 +32,9 @@ Bootstrap is disabled by default. For a fresh local database only, set `APP_BOOT
 Backend: `cd backend/bus-tracker && ./mvnw spring-boot:run`. Configure MySQL, Redis, JWT keys and credentials via environment variables.
 Frontend: `cd frontend/web-app && npm ci && npm run dev`. Set `VITE_API_BASE_URL` to the backend URL including `/sm`.
 
+## Authentication and sessions
+Access tokens are short-lived. The frontend automatically exchanges an expired access token for a rotated refresh token and retries the failed request. Refresh-token identifiers are stored per user; reuse of an already rotated token is rejected. Logout, password change, password reset and account deactivation revoke the active refresh token. The current implementation supports one active refresh session per account.
+
 ## Role workflows
 
 ### School Admin
