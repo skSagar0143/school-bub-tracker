@@ -17,6 +17,7 @@ import { DashboardPage } from '../features/dashboard/DashboardPage'
 import { LoginManagementPage } from '../features/login-management/LoginManagementPage'
 import { UsersPage } from '../features/login-management/UsersPage'
 import { ParentDashboard } from '../features/parent/ParentDashboard'
+import { StudentDashboard } from '../features/student/StudentDashboard'
 
 type Props = {
   token: string
@@ -56,6 +57,7 @@ export default function AppRoutes({ token, user, menus, currentPath, navigate, s
     <Route path="/student-transport-assignment" element={<StudentTransportAssignmentsPage {...shared} />} />
     <Route path="/trip-schedules" element={<TripSchedulesPage {...shared} />} />
     <Route path="/trips" element={<TripsPage {...shared} />} />
+    <Route path="/student/dashboard" element={<StudentDashboard token={token} setError={setError} />} />
     <Route path="/parent/dashboard" element={<ParentDashboard token={token} setError={setError} />} />
     <Route path="/driver/dashboard" element={<DriversDashboard token={token} setError={setError} />} />
     <Route path="/drivers/dashboard" element={<DriversDashboard token={token} setError={setError} />} />
