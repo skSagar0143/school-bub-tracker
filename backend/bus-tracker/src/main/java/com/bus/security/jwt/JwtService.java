@@ -50,6 +50,10 @@ public class JwtService {
         this.refreshTokenExpirationMs = refreshTokenExpirationMs;
     }
 
+    public long getAccessTokenExpirationSeconds() {
+        return Math.max(1, (accessTokenExpirationMs + 999) / 1000);
+    }
+
     public String generateAccessToken(String subject, Collection<String> authorities) {
         return generateToken(subject, authorities, ACCESS, accessTokenExpirationMs);
     }
