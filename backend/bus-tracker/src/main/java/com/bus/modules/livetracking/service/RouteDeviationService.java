@@ -6,6 +6,7 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.annotation.Propagation;
 
 import com.bus.modules.livetracking.dto.TripLocationAlertResponse;
 import com.bus.modules.livetracking.entity.TripLocationAlertEntity;
@@ -31,6 +32,7 @@ public class RouteDeviationService {
     @Value("${app.tracking.route-deviation-threshold-meters:500}")
     private double deviationThresholdMeters;
 
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void evaluate(TripEntity trip, double latitude, double longitude) {
         List<TripStopEntity> stops = tripStopRepository.findByTripIdOrderByStopOrderAsc(trip.getId())
                 .stream()
