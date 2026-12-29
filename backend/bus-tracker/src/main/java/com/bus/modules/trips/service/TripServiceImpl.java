@@ -49,6 +49,7 @@ import com.bus.modules.trips.repository.TripStopRepository;
 import com.bus.modules.trips.repository.TripStudentRepository;
 import com.bus.modules.tripschedules.entity.TripScheduleEntity;
 import com.bus.modules.tripschedules.repository.TripScheduleRepository;
+import com.bus.modules.parent.service.ParentNotificationService;
 
 import lombok.RequiredArgsConstructor;
 
@@ -73,6 +74,7 @@ public class TripServiceImpl implements TripService {
     private final RouteRepository routeRepository;
     private final BusRepository busRepository;
     private final SchoolRepository schoolRepository;
+    private final ParentNotificationService parentNotificationService;
 
     @Override
     public List<TripResponse> generateTrips(GenerateTripsRequest request) {
@@ -318,6 +320,7 @@ public class TripServiceImpl implements TripService {
         trip.setStatus(next);
         if (request.remarks() != null) trip.setRemarks(request.remarks().trim());
         tripRepository.save(trip);
+        if (!current.equals(next)) parentNotificationService.notifyTripEvent(tripId, next);
         return toResponse(trip);
     }
 
@@ -344,6 +347,7 @@ public class TripServiceImpl implements TripService {
             trip.setStatus("IN_PROGRESS");
             trip.setActualStartAt(LocalDateTime.now());
             tripRepository.save(trip);
+            parentNotificationService.notifyTripEvent(tripId, "IN_PROGRESS");
         }
         if (Set.of("ARRIVED", "SKIPPED").contains(next) && !"IN_PROGRESS".equals(trip.getStatus())) {
             throw new IllegalArgumentException("Stops can only be operated while the trip is in progress.");
@@ -358,6 +362,7 @@ public class TripServiceImpl implements TripService {
                     .forEach(student -> {
                         student.setStatus("ABSENT");
                         student.setRemarks("Stop skipped during trip operations.");
+                        parentNotificationService.notifyStudentEvent(student.getStudentId(), tripId, "ABSENT");
                     });
         }
         if ("DEPARTED".equals(next) && stop.getDepartedAt() == null) {
@@ -408,6 +413,7 @@ public class TripServiceImpl implements TripService {
         student.setStatus(next);
         if (request.remarks() != null) student.setRemarks(request.remarks().trim());
         tripStudentRepository.save(student);
+        parentNotificationService.notifyStudentEvent(student.getStudentId(), tripId, next);
         return toResponse(trip);
     }
 
