@@ -32,8 +32,32 @@ Bootstrap is disabled by default. For a fresh local database only, set `APP_BOOT
 Backend: `cd backend/bus-tracker && ./mvnw spring-boot:run`. Configure MySQL, Redis, JWT keys and credentials via environment variables.
 Frontend: `cd frontend/web-app && npm ci && npm run dev`. Set `VITE_API_BASE_URL` to the backend URL including `/sm`.
 
+## Role workflows
+
+### School Admin
+Manage the school profile, students, drivers, buses, routes, stops, transport assignments, trip schedules, generated trips and user accounts from the administration workspace.
+
+### Driver
+The driver dashboard loads trips assigned to the signed-in driver for the current date. Drivers can start and complete their own trips, update stop arrival/departure/skip status, record student boarding/drop-off/absence and share GPS coordinates while a trip is in progress. Driver APIs verify that the trip belongs to the authenticated driver.
+
+### Parent
+Create a `PARENT` user from **Users** using the exact email stored in the student's **Parent Email** field. Parents sign in with that email and their password. The parent dashboard lists matching active students, displays current trip status and the latest GPS location, and refreshes automatically. Parent notifications are stored in the application inbox for trip start/completion and student boarding/drop-off/absence events.
+
+Parent API endpoints:
+- `GET /api/parent/children`
+- `GET /api/parent/notifications`
+- `PATCH /api/parent/notifications/{notificationId}/read`
+
+Driver API endpoints:
+- `GET /api/driver/trips/today`
+- `PATCH /api/driver/trips/{tripId}/status`
+- `PATCH /api/driver/trips/{tripId}/stops/{stopId}/status`
+- `PATCH /api/driver/trips/{tripId}/students/{tripStudentId}/status`
+
+**Parent-linking security note:** this release links a parent account to student records by matching the account email with the school-admin-maintained parent email. Provision parent accounts only after verifying the guardian's identity and contact details through the school. Email verification and invitation/claim flow remain future hardening items. Notifications are currently in-app; SMTP, SMS and mobile push delivery are not configured.
+
 ## CI
 GitHub Actions runs Maven verification with MySQL and builds the frontend on pushes and pull requests. Build containers locally with `docker compose build`.
 
 ## Production hardening still required
-This Compose setup is a local development baseline, not a production deployment. Add TLS/reverse proxy, least-privilege database users, backups, managed secrets, monitoring, network restrictions and versioned database migrations before hosting public traffic. Do not expose child live-location endpoints without server-side parent-child/trip relationship authorization.
+This Compose setup is a local development baseline, not a production deployment. Add TLS/reverse proxy, least-privilege database users, backups, managed secrets, monitoring, network restrictions and versioned database migrations before hosting public traffic. Child live-location data is only returned through the parent portal after the authenticated parent email is matched to the student's parent email. Complete identity verification, audit logging and penetration testing before exposing this to production users.
