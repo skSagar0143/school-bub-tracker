@@ -32,10 +32,15 @@ public class RouteDeviationService {
     @Value("${app.tracking.route-deviation-threshold-meters:500}")
     private double deviationThresholdMeters;
 
+    @Value("${app.tracking.stop-geofence-radius-meters:100}")
+    private double stopGeofenceRadiusMeters;
+
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void evaluate(TripEntity trip, double latitude, double longitude) {
-        List<TripStopEntity> stops = tripStopRepository.findByTripIdOrderByStopOrderAsc(trip.getId())
-                .stream()
+        List<TripStopEntity> allStops = tripStopRepository.findByTripIdOrderByStopOrderAsc(trip.getId());
+        markNextStopArrived(trip, allStops, latitude, longitude);
+
+        List<TripStopEntity> stops = allStops.stream()
                 .filter(stop -> stop.getLatitude() != null && stop.getLongitude() != null)
                 .toList();
         if (stops.size() < 2) return;
@@ -82,6 +87,40 @@ public class RouteDeviationService {
         }
         return alertRepository.findByTripIdOrderByCreatedAtDesc(tripId)
                 .stream().map(TripLocationAlertResponse::from).toList();
+    }
+
+    private void markNextStopArrived(TripEntity trip, List<TripStopEntity> stops,
+            double latitude, double longitude) {
+        if (!"IN_PROGRESS".equals(trip.getStatus())) return;
+
+        TripStopEntity nextStop = stops.stream()
+                .filter(stop -> "PENDING".equals(stop.getStatus()))
+                .min(java.util.Comparator.comparing(TripStopEntity::getStopOrder))
+                .orElse(null);
+        if (nextStop == null || nextStop.getLatitude() == null || nextStop.getLongitude() == null) return;
+
+        boolean previousStopOpen = stops.stream()
+                .filter(stop -> stop.getStopOrder() < nextStop.getStopOrder())
+                .anyMatch(stop -> !"DEPARTED".equals(stop.getStatus()) && !"SKIPPED".equals(stop.getStatus()));
+        if (previousStopOpen) return;
+
+        double distance = haversineMeters(latitude, longitude, nextStop.getLatitude(), nextStop.getLongitude());
+        if (distance <= stopGeofenceRadiusMeters) {
+            nextStop.setStatus("ARRIVED");
+            nextStop.setArrivedAt(LocalDateTime.now());
+            tripStopRepository.save(nextStop);
+        }
+    }
+
+    private double haversineMeters(double latitude1, double longitude1, double latitude2, double longitude2) {
+        double lat1 = Math.toRadians(latitude1);
+        double lat2 = Math.toRadians(latitude2);
+        double deltaLat = Math.toRadians(latitude2 - latitude1);
+        double deltaLon = Math.toRadians(longitude2 - longitude1);
+        double a = Math.sin(deltaLat / 2) * Math.sin(deltaLat / 2)
+                + Math.cos(lat1) * Math.cos(lat2)
+                * Math.sin(deltaLon / 2) * Math.sin(deltaLon / 2);
+        return EARTH_RADIUS_METERS * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
     }
 
     private double distanceToSegmentMeters(double pointLat, double pointLon,
