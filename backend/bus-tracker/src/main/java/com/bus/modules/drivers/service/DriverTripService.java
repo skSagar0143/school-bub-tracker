@@ -3,6 +3,7 @@ package com.bus.modules.drivers.service;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
+import java.time.ZoneId;
 
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
@@ -24,6 +25,8 @@ import lombok.RequiredArgsConstructor;
 @Transactional
 public class DriverTripService {
 
+    private static final ZoneId SCHOOL_TIME_ZONE = ZoneId.of("Asia/Kolkata");
+
     private final DriversRepository driversRepository;
     private final TripRepository tripRepository;
     private final TripService tripService;
@@ -32,7 +35,7 @@ public class DriverTripService {
     public List<TripResponse> getTodayTrips(UUID userId) {
         DriversEntity driver = getDriver(userId);
         return tripRepository.findBySchoolIdAndDriverIdAndTripDateOrderByScheduledStartTimeAsc(
-                        driver.getSchoolId(), driver.getId(), LocalDate.now())
+                        driver.getSchoolId(), driver.getId(), LocalDate.now(SCHOOL_TIME_ZONE))
                 .stream()
                 .map(trip -> tripService.getTrip(trip.getId()))
                 .toList();
@@ -60,7 +63,7 @@ public class DriverTripService {
         TripEntity trip = tripRepository.findByIdAndSchoolIdAndDriverId(
                         tripId, driver.getSchoolId(), driver.getId())
                 .orElseThrow(() -> new AccessDeniedException("This trip is not assigned to your driver account."));
-        if (!trip.getTripDate().equals(LocalDate.now())) {
+        if (!trip.getTripDate().equals(LocalDate.now(SCHOOL_TIME_ZONE))) {
             throw new AccessDeniedException("You can only operate trips scheduled for today.");
         }
     }
