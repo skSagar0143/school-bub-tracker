@@ -21,6 +21,7 @@ type ParentChild = {
     speed?: number | null
     accuracy?: number | null
     recordedAt?: string
+    receivedAt?: string
   } | null
 }
 
@@ -121,7 +122,7 @@ export function ParentDashboard({ token, setError }: {
               <div className="parent-child-details">
                 <div><BusFront size={16}/><span>Journey</span><strong>{child.tripType || 'No active journey'}</strong></div>
                 <div><Clock3 size={16}/><span>Trip started</span><strong>{formatDate(child.actualStartAt)}</strong></div>
-                <div><MapPin size={16}/><span>GPS update</span><strong>{formatDate(child.liveLocation?.recordedAt || null)}</strong></div>
+                <div><MapPin size={16}/><span>GPS update</span><strong>{formatDate(child.liveLocation?.receivedAt || child.liveLocation?.recordedAt || null)}</strong></div>
               </div>
               {hasLocation ? <>
                 <div className="parent-location-coordinates">
