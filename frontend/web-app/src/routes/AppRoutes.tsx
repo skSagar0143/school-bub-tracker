@@ -10,6 +10,7 @@ import { RouteStopsPage } from '../features/route-stops/RouteStopsPage'
 import { BusAssignmentsPage } from '../features/bus-assignments/BusAssignmentsPage'
 import { BusAssignmentStopsPage } from '../features/bus-assignment-stops/BusAssignmentStopsPage'
 import { DriverAssignmentsPage } from '../features/driver-assignments/DriverAssignmentsPage'
+import { DriverAbsencesPage } from '../features/driver-absences/DriverAbsencesPage'
 import { StudentTransportAssignmentsPage } from '../features/student-transport-assignments/StudentTransportAssignmentsPage'
 import { TripSchedulesPage } from '../features/trip-schedules/TripSchedulesPage'
 import { TripsPage } from '../features/trips/TripsPage'
@@ -53,6 +54,7 @@ export default function AppRoutes({ token, user, menus, currentPath, navigate, s
     <Route path="/bus-assignments" element={<BusAssignmentsPage {...shared} />} />
     <Route path="/bus-assignment" element={<BusAssignmentsPage {...shared} />} />
     <Route path="/bus-assignment-stops" element={<BusAssignmentStopsPage {...shared} />} />
+    <Route path="/driver-absences" element={<DriverAbsencesPage {...shared} />} />
     <Route path="/driver-assignments" element={<DriverAssignmentsPage {...shared} />} />
     <Route path="/driver-assignment" element={<DriverAssignmentsPage {...shared} />} />
     <Route path="/student-transport-assignments" element={<StudentTransportAssignmentsPage {...shared} />} />
