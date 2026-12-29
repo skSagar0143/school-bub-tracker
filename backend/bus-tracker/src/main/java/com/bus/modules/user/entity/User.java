@@ -34,6 +34,9 @@ public class User {
     @Column(name = "password_display_encrypted", length = 512)
     private String passwordDisplayEncrypted;
 
+    @Column(name = "refresh_token_id", length = 36)
+    private String refreshTokenId;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 30)
     private UserRole role;
