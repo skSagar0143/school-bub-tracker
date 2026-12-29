@@ -1,0 +1,21 @@
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+backend/bus-tracker/secrets/
+*.pem
+*.key
+
+# Build output and dependencies
+**/target/
+**/node_modules/
+**/dist/
+**/build/
+coverage/
+
+# IDE and operating-system files
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
