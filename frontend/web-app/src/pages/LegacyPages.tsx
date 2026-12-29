@@ -238,6 +238,7 @@ export function withStudentMenu(items: Menu[], role?: UserRole): Menu[] {
     if (name === 'route assignment' || name === 'route assignments') return { ...menu, path: menu.path || '/route-assignments', subMenus: [] }
     if (name === 'bus assignment' || name === 'bus assignments') return { ...menu, path: menu.path || '/bus-assignments', subMenus: [] }
     if (name === 'driver assignment' || name === 'driver assignments') return { ...menu, path: menu.path || '/driver-assignments', subMenus: [] }
+    if (name === 'driver absence' || name === 'driver absences') return { ...menu, path: '/driver-absences', subMenus: [] }
     if (name === 'student transport assignment' || name === 'student transport assignments' || name === 'student assignments') return { ...menu, path: menu.path || '/student-transport-assignments', subMenus: [] }
     if (name === 'trip schedule' || name === 'trip schedules' || name === 'schedules') return { ...menu, path: menu.path || '/trip-schedules', subMenus: [] }
     if (name === 'trip' || name === 'trips' || name === 'trip management' || name === 'trip managements') return { ...menu, path: menu.path || '/trips', subMenus: [] }
@@ -245,6 +246,9 @@ export function withStudentMenu(items: Menu[], role?: UserRole): Menu[] {
   })
   if (!normalized.some(menu => menu.path === '/users' || menu.name.trim().toLowerCase() === 'users')) {
     normalized.push({ id: -100, name: 'Users', path: '/users', icon: 'users', sequences: 999, subMenus: [] })
+  }
+  if (!normalized.some(menu => menu.path === '/driver-absences')) {
+    normalized.push({ id: -102, name: 'Driver Absences', path: '/driver-absences', icon: 'calendar-clock', sequences: 998, subMenus: [] })
   }
   return normalized
 }
