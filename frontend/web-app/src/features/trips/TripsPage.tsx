@@ -121,6 +121,20 @@ export function TripsPage({ token, setError, setNotice }: Props) {
   }, [selectedTripId, token, setError])
 
   useEffect(() => {
+    if (!selectedTripId || selectedTrip?.status !== 'IN_PROGRESS') return
+    let active = true
+    const refreshTrip = async () => {
+      try {
+        const updated = await api<Trip>(`/api/trips/${selectedTripId}`, token)
+        if (active) setTrips(current => current.map(trip => trip.id === updated.id ? updated : trip))
+      } catch { /* trip details will refresh on the next interval */ }
+    }
+    void refreshTrip()
+    const interval = window.setInterval(() => void refreshTrip(), 10000)
+    return () => { active = false; window.clearInterval(interval) }
+  }, [selectedTripId, selectedTrip?.status, token])
+
+  useEffect(() => {
     if (!selectedTripId || selectedTrip?.status !== 'IN_PROGRESS') {
       setLiveLocation(null)
       return
