@@ -28,6 +28,8 @@ public interface DriverAbsenceRepository extends JpaRepository<DriverAbsenceEnti
 
     List<DriverAbsenceEntity> findByDriverIdOrderByStartDateDesc(Long driverId);
 
+    List<DriverAbsenceEntity> findBySchoolIdAndDriverIdOrderByStartDateDesc(Long schoolId, Long driverId);
+
     List<DriverAbsenceEntity> findBySchoolIdOrderByStartDateDesc(Long schoolId);
 
     Optional<DriverAbsenceEntity> findFirstBySchoolIdAndDriverIdAndStatusAndStartDateLessThanEqualAndEndDateGreaterThanEqual(
