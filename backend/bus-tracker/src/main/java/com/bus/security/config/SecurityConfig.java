@@ -57,6 +57,7 @@ public class SecurityConfig {
                         .permitAll()
                         .requestMatchers("/auth/change-password", "/menu/me").authenticated()
                         .requestMatchers("/api/parent/**").hasRole("PARENT")
+                        .requestMatchers("/api/student/**").hasRole("STUDENT")
                         .requestMatchers("/driver/me", "/api/driver/**", "/api/tracking/**").hasRole("DRIVER")
                         // Deny every school administration endpoint to non-admin roles by default.
                         .anyRequest().hasRole("SCHOOL_ADMIN"))
