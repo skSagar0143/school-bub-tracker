@@ -5,6 +5,6 @@ import java.util.UUID;
 import com.bus.modules.user.entity.UserRole;
 
 public record ManagedUserResponse(
-        UUID id, String fullName, String loginId, String displayPassword,
+        UUID id, String fullName, String email, String loginId, String displayPassword,
         UserRole role, boolean enabled, LocalDateTime createdAt
 ) {}
