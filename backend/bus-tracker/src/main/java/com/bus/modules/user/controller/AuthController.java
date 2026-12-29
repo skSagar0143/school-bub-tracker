@@ -10,6 +10,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.bus.modules.user.dto.LoginRequest;
 import com.bus.modules.user.dto.RefreshTokenRequest;
@@ -79,12 +80,13 @@ public class AuthController {
 
     @PostMapping("/refresh")
     @ResponseStatus(HttpStatus.OK)
+    @Transactional
     @Operation(summary = "Rotate a refresh token and issue a new access token")
     public LoginResponse refresh(@Valid @RequestBody RefreshTokenRequest request) {
         try {
             Claims claims = jwtService.parseAndValidateRefreshToken(request.refreshToken());
             UUID userId = UUID.fromString(claims.getSubject());
-            User user = userRepository.findById(userId)
+            User user = userRepository.findByIdForUpdate(userId)
                     .filter(User::isEnabled)
                     .orElseThrow(() -> new IllegalArgumentException("Account is unavailable."));
             if (user.getRefreshTokenId() == null || !user.getRefreshTokenId().equals(claims.getId())) {
@@ -105,12 +107,13 @@ public class AuthController {
 
     @PostMapping("/logout")
     @ResponseStatus(HttpStatus.NO_CONTENT)
+    @Transactional
     @Operation(summary = "Revoke the current refresh token")
     public void logout(@Valid @RequestBody RefreshTokenRequest request) {
         try {
             Claims claims = jwtService.parseAndValidateRefreshToken(request.refreshToken());
             UUID userId = UUID.fromString(claims.getSubject());
-            userRepository.findById(userId).ifPresent(user -> {
+            userRepository.findByIdForUpdate(userId).ifPresent(user -> {
                 if (claims.getId().equals(user.getRefreshTokenId())) {
                     user.setRefreshTokenId(null);
                     userRepository.save(user);
