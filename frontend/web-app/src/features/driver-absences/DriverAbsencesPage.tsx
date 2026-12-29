@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { FormEvent } from 'react'
-import { CalendarX, RefreshCw, UserRound } from 'lucide-react'
+import { CalendarX, RefreshCw } from 'lucide-react'
 import { api } from '../../pages/LegacyPages'
 import type { SchoolDriver } from '../../pages/LegacyPages'
 import { DateInput, SearchInput, SelectInput, TextArea } from '../../components/ui/FormControls'
