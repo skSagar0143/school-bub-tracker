@@ -43,6 +43,7 @@ class RouteDeviationServiceTest {
     void setUp() {
         service = new RouteDeviationService(alertRepository, tripStopRepository, tripRepository);
         ReflectionTestUtils.setField(service, "deviationThresholdMeters", 500.0);
+        ReflectionTestUtils.setField(service, "stopGeofenceRadiusMeters", 100.0);
     }
 
     @Test
@@ -91,8 +92,23 @@ class RouteDeviationServiceTest {
         verify(alertRepository, never()).save(any());
     }
 
+    @Test
+    void marksNextStopArrivedWhenBusEntersStopGeofence() {
+        TripEntity trip = trip();
+        List<TripStopEntity> stops = routeStops();
+        when(tripStopRepository.findByTripIdOrderByStopOrderAsc(42L)).thenReturn(stops);
+        when(alertRepository.findFirstByTripIdAndStatusOrderByCreatedAtDesc(42L, "OPEN"))
+                .thenReturn(Optional.empty());
+
+        service.evaluate(trip, 0.0, 0.0005);
+
+        assertEquals("ARRIVED", stops.get(0).getStatus());
+        org.mockito.Mockito.verify(tripStopRepository).save(stops.get(0));
+    }
+
     private TripEntity trip() {
         TripEntity trip = new TripEntity();
+        trip.setStatus("IN_PROGRESS");
         trip.setId(42L);
         trip.setSchoolId(7L);
         trip.setBusId(12L);
