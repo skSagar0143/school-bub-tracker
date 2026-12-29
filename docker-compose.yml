@@ -58,6 +58,8 @@ services:
     image: school-bus-tracker-backend:local
     restart: unless-stopped
     environment:
+      TZ: Asia/Kolkata
+      JAVA_TOOL_OPTIONS: -Duser.timezone=Asia/Kolkata
       DB_URL: jdbc:mysql://mysql:3306/${MYSQL_DATABASE:-bus_tracker}?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
       DB_USERNAME: root
       DB_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD in .env}
