@@ -38,13 +38,17 @@ Access tokens are short-lived. The frontend automatically exchanges an expired a
 ## Role workflows
 
 ### School Admin
-Manage the school profile, students, drivers, buses, routes, stops, transport assignments, trip schedules, generated trips and user accounts from the administration workspace.
+Manage the school profile, students, drivers, buses, routes, stops, transport assignments, driver absences, trip schedules, generated trips and user accounts from the administration workspace. Recording a driver absence validates a replacement driver and transfers affected scheduled trips; future trip generation also honors active absence records.
 
 ### Driver
 The driver dashboard loads trips assigned to the signed-in driver for the current date. Drivers can start and complete their own trips, update stop arrival/departure/skip status, record student boarding/drop-off/absence and share GPS coordinates while a trip is in progress. Driver APIs verify that the trip belongs to the authenticated driver.
 
 ### Student
 Students receive a login account when the school administrator generates student credentials. The student dashboard displays only that student's profile, recent trip status, assigned stop and the current bus location while their trip is in progress. It does not expose the other students assigned to the same bus.
+
+Driver absence API endpoints:
+- `GET /driver-absences`
+- `POST /driver-absences/driver/{driverId}`
 
 Student API endpoint:
 - `GET /api/student/me`
