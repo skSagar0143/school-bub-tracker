@@ -47,7 +47,7 @@ Student API endpoint:
 - `GET /api/student/me`
 
 ### Route monitoring
-Driver GPS updates are compared with the route line formed by the trip's stop coordinates. The backend opens a route-deviation alert when the bus is farther than `ROUTE_DEVIATION_THRESHOLD_METERS` (default 500 m) from that line and resolves it when the bus returns within range. School Admins can see the alert history in the trip details panel. Stops need valid latitude/longitude values for route monitoring to work.
+Driver GPS updates are compared with the route line formed by the trip's stop coordinates. The backend opens a route-deviation alert when the bus is farther than `ROUTE_DEVIATION_THRESHOLD_METERS` (default 500 m) from that line and resolves it when the bus returns within range. School Admins can see the current bus coordinates, open the live map, and view the alert history in the trip details panel. Admin live-location endpoint: `GET /api/trips/{tripId}/location`. Stops need valid latitude/longitude values for route monitoring to work.
 
 ### Parent
 Create a `PARENT` user from **Users** using the exact email stored in the student's **Parent Email** field. Parents sign in with that email and their password. The parent dashboard lists matching active students, displays current trip status and the latest GPS location, and refreshes automatically. Parent notifications are stored in the application inbox for trip start/completion and student boarding/drop-off/absence events.
