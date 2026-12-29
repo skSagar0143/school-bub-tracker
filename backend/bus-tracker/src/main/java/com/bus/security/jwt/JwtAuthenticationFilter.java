@@ -1,8 +1,8 @@
 package com.bus.security.jwt;
 
 import java.io.IOException;
-import java.util.Collection;
 import java.util.List;
+import java.util.UUID;
 
 import org.springframework.http.HttpHeaders;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -11,6 +11,9 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 import org.springframework.web.filter.OncePerRequestFilter;
+
+import com.bus.modules.user.entity.User;
+import com.bus.modules.user.repository.UserRepository;
 
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.JwtException;
@@ -23,9 +26,11 @@ import jakarta.servlet.http.HttpServletResponse;
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private final JwtService jwtService;
+    private final UserRepository userRepository;
 
-    public JwtAuthenticationFilter(JwtService jwtService) {
+    public JwtAuthenticationFilter(JwtService jwtService, UserRepository userRepository) {
         this.jwtService = jwtService;
+        this.userRepository = userRepository;
     }
 
     @Override
@@ -47,14 +52,17 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                     String subject = claims.getSubject();
 
                     if (StringUtils.hasText(subject)) {
-                        UsernamePasswordAuthenticationToken authentication =
-                                new UsernamePasswordAuthenticationToken(
-                                        subject, null, toAuthorities(claims.get("authorities")));
-
-                        authentication.setDetails(
-                                new org.springframework.security.web.authentication.WebAuthenticationDetailsSource()
-                                        .buildDetails(request));
-                        SecurityContextHolder.getContext().setAuthentication(authentication);
+                        userRepository.findById(UUID.fromString(subject))
+                                .filter(User::isEnabled)
+                                .ifPresent(user -> {
+                                    var authentication = new UsernamePasswordAuthenticationToken(
+                                            subject, null,
+                                            List.of(new SimpleGrantedAuthority("ROLE_" + user.getRole().name())));
+                                    authentication.setDetails(
+                                            new org.springframework.security.web.authentication.WebAuthenticationDetailsSource()
+                                                    .buildDetails(request));
+                                    SecurityContextHolder.getContext().setAuthentication(authentication);
+                                });
                     }
                 } catch (JwtException | IllegalArgumentException exception) {
                     SecurityContextHolder.clearContext();
@@ -63,18 +71,5 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         }
 
         filterChain.doFilter(request, response);
-    }
-
-    private Collection<SimpleGrantedAuthority> toAuthorities(Object claim) {
-        if (!(claim instanceof List<?> values)) {
-            return List.of();
-        }
-
-        return values.stream()
-                .filter(String.class::isInstance)
-                .map(String.class::cast)
-                .filter(StringUtils::hasText)
-                .map(SimpleGrantedAuthority::new)
-                .toList();
     }
 }
