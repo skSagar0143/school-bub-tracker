@@ -8,6 +8,7 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.Index;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
 import lombok.Getter;
@@ -18,7 +19,10 @@ import lombok.Setter;
 @Getter
 @Setter
 @NoArgsConstructor
-@Table(name = "driver_absences")
+@Table(name = "driver_absences", indexes = {
+        @Index(name = "idx_driver_absence_school_dates", columnList = "school_id,start_date,end_date"),
+        @Index(name = "idx_driver_absence_driver_status_dates", columnList = "driver_id,status,start_date,end_date")
+})
 public class DriverAbsenceEntity {
 
     @Id
