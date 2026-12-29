@@ -14,6 +14,7 @@ export function DriversPage({ token, setError, setNotice }: { token: string; set
   const [editingId, setEditingId] = useState<number | null>(null)
   const [showForm, setShowForm] = useState(false)
   const [busy, setBusy] = useState(false)
+  const [generatedCredentials, setGeneratedCredentials] = useState<Array<{ fullName: string; loginId: string; temporaryPassword: string }>>([])
   const [loading, setLoading] = useState(true)
   const [search, setSearch] = useState('')
   const [selectedDriverIds, setSelectedDriverIds] = useState<number[]>([])
@@ -62,6 +63,7 @@ export function DriversPage({ token, setError, setNotice }: { token: string; set
       const result = await api<Array<{ fullName: string; loginId: string; temporaryPassword: string }>>('/user/login-accounts/generate', token, {
         method: 'POST', body: JSON.stringify({ studentIds: [], driverIds: selected.map(driver => driver.id) }),
       })
+      setGeneratedCredentials(result)
       setSelectedDriverIds([])
       setNotice('Login created successfully.')
       await load()
@@ -250,6 +252,18 @@ export function DriversPage({ token, setError, setNotice }: { token: string; set
       {absenceHistory.length ? <div className="table-wrap"><table><thead><tr><th>From</th><th>To</th><th>Replacement driver</th><th>Reason</th><th>Status</th></tr></thead><tbody>{absenceHistory.map(row => <tr key={row.id}><td>{row.startDate}</td><td>{row.endDate}</td><td>{drivers.find(driver => driver.id === row.replacementDriverId)?.firstName || '—'} {drivers.find(driver => driver.id === row.replacementDriverId)?.lastName || ''}</td><td>{row.reason || '—'}</td><td><span className="status-pill active">{row.status}</span></td></tr>)}</tbody></table></div> : <p className="empty-cell">No absence records for this driver.</p>}
     </section>}
 
+    {generatedCredentials.length > 0 && <section className="panel">
+      <div className="panel-heading">
+        <div><span className="section-kicker">ONE-TIME CREDENTIALS</span><h3>New login accounts</h3><p className="student-subtext">Copy and securely share these temporary credentials now. They are not stored in this screen after you close it.</p></div>
+        <div className="page-header-actions">
+          <button type="button" className="button secondary" onClick={() => { void navigator.clipboard.writeText(generatedCredentials.map(item => `${item.fullName}: ${item.loginId} / ${item.temporaryPassword}`).join('\n')) }}>Copy all</button>
+          <button type="button" className="button secondary" onClick={() => setGeneratedCredentials([])}>Hide credentials</button>
+        </div>
+      </div>
+      <div className="table-wrap"><table><thead><tr><th>Name</th><th>Login ID</th><th>Temporary password</th></tr></thead><tbody>
+        {generatedCredentials.map((item, index) => <tr key={item.loginId + index}><td>{item.fullName}</td><td><code>{item.loginId}</code></td><td><code>{item.temporaryPassword}</code></td></tr>)}
+      </tbody></table></div>
+    </section>}
     {!showForm && <>
       <section className="panel">
         <div className="panel-heading student-list-heading">
