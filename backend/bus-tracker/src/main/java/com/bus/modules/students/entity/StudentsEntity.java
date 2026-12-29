@@ -25,7 +25,8 @@ import lombok.Setter;
 @NoArgsConstructor
 @Table(name = "students", uniqueConstraints = {
         @UniqueConstraint(name = "uk_school_admission_number", columnNames = { "school_id", "admission_number" }),
-        @UniqueConstraint(name = "uk_student_user_id", columnNames = "user_id") })
+        @UniqueConstraint(name = "uk_student_user_id", columnNames = "user_id") }, indexes = {
+        @Index(name = "idx_students_parent_email_status", columnList = "parent_email,status") })
 public class StudentsEntity {
 
     @Id
