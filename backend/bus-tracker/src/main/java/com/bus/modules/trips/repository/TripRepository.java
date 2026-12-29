@@ -39,6 +39,9 @@ public interface TripRepository extends JpaRepository<TripEntity, Long> {
 
     List<TripEntity> findBySchoolIdAndTripDateOrderByScheduledStartTimeAsc(Long schoolId, LocalDate tripDate);
 
+    List<TripEntity> findBySchoolIdAndDriverIdAndTripDateOrderByScheduledStartTimeAsc(
+            Long schoolId, Long driverId, LocalDate tripDate);
+
     List<TripEntity> findBySchoolIdOrderByTripDateDescScheduledStartTimeAsc(Long schoolId);
 
     Optional<TripEntity> findByIdAndSchoolId(Long id, Long schoolId);
