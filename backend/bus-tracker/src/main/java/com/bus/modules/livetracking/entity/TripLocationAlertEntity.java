@@ -32,10 +32,10 @@ public class TripLocationAlertEntity {
     @Column(name = "driver_id", nullable = false)
     private Long driverId;
 
-    @Column(nullable = false, precision = 10, scale = 7)
+    @Column(nullable = false)
     private Double latitude;
 
-    @Column(nullable = false, precision = 10, scale = 7)
+    @Column(nullable = false)
     private Double longitude;
 
     @Column(name = "deviation_meters", nullable = false)
