@@ -32,6 +32,8 @@ function readCachedMenus(currentUser: LoginUser): CachedMenuResponse | null {
       !Array.isArray(cached.menus)
     ) return null
     cached.menus = withStudentMenu(cached.menus, currentUser.role)
+    if (currentUser.role === 'PARENT') cached.defaultPath = '/parent/dashboard'
+    if (currentUser.role === 'STUDENT') cached.defaultPath = '/student/dashboard'
     return cached
   } catch {
     localStorage.removeItem(menuCacheKey(currentUser))
