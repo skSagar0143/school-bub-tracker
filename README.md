@@ -40,8 +40,16 @@ Manage the school profile, students, drivers, buses, routes, stops, transport as
 ### Driver
 The driver dashboard loads trips assigned to the signed-in driver for the current date. Drivers can start and complete their own trips, update stop arrival/departure/skip status, record student boarding/drop-off/absence and share GPS coordinates while a trip is in progress. Driver APIs verify that the trip belongs to the authenticated driver.
 
+### Student
+Students receive a login account when the school administrator generates student credentials. The student dashboard displays only that student's profile, recent trip status, assigned stop and the current bus location while their trip is in progress. It does not expose the other students assigned to the same bus.
+
+Student API endpoint:
+- `GET /api/student/me`
+
 ### Parent
 Create a `PARENT` user from **Users** using the exact email stored in the student's **Parent Email** field. Parents sign in with that email and their password. The parent dashboard lists matching active students, displays current trip status and the latest GPS location, and refreshes automatically. Parent notifications are stored in the application inbox for trip start/completion and student boarding/drop-off/absence events.
+
+All signed-in roles can change their password from the account menu; the backend verifies the current password before saving the new password.
 
 Parent API endpoints:
 - `GET /api/parent/children`
