@@ -15,6 +15,7 @@ import { TripSchedulesPage } from '../features/trip-schedules/TripSchedulesPage'
 import { TripsPage } from '../features/trips/TripsPage'
 import { DashboardPage } from '../features/dashboard/DashboardPage'
 import { LoginManagementPage } from '../features/login-management/LoginManagementPage'
+import { ChangePasswordPage } from '../features/auth/ChangePasswordPage'
 import { UsersPage } from '../features/login-management/UsersPage'
 import { ParentDashboard } from '../features/parent/ParentDashboard'
 import { StudentDashboard } from '../features/student/StudentDashboard'
@@ -32,6 +33,7 @@ type Props = {
 export default function AppRoutes({ token, user, menus, currentPath, navigate, setError, setNotice }: Props) {
   const shared = { token, setError, setNotice }
   return <Routes>
+    <Route path="/change-password" element={<ChangePasswordPage {...shared} />} />
     <Route path="/school" element={<SchoolPage {...shared} />} />
     <Route path="/login-management" element={<LoginManagementPage {...shared} />} />
     <Route path="/users" element={<UsersPage {...shared} />} />
