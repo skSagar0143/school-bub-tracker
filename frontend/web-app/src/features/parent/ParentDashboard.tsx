@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { BusFront, Clock3, MapPin, RefreshCw, Users } from 'lucide-react'
+import { Bell, BusFront, Check, Clock3, MapPin, RefreshCw, Users } from 'lucide-react'
 import { api } from '../../pages/LegacyPages'
 
 type ParentChild = {
@@ -24,11 +24,14 @@ type ParentChild = {
   } | null
 }
 
+type ParentNotification = { id: number; studentId: number; tripId: number | null; type: string; title: string; message: string; read: boolean; createdAt: string }
+
 export function ParentDashboard({ token, setError }: {
   token: string
   setError: (value: string) => void
 }) {
   const [children, setChildren] = useState<ParentChild[]>([])
+  const [notifications, setNotifications] = useState<ParentNotification[]>([])
   const [loading, setLoading] = useState(true)
   const [refreshing, setRefreshing] = useState(false)
   const [lastUpdated, setLastUpdated] = useState<Date | null>(null)
@@ -37,7 +40,12 @@ export function ParentDashboard({ token, setError }: {
     if (background) setRefreshing(true)
     else setLoading(true)
     try {
-      setChildren(await api<ParentChild[]>('/api/parent/children', token))
+      const [childRows, notificationRows] = await Promise.all([
+        api<ParentChild[]>('/api/parent/children', token),
+        api<ParentNotification[]>('/api/parent/notifications', token),
+      ])
+      setChildren(childRows)
+      setNotifications(notificationRows)
       setLastUpdated(new Date())
     } catch (error) {
       setError(error instanceof Error ? error.message : 'Unable to load your children.')
@@ -54,6 +62,16 @@ export function ParentDashboard({ token, setError }: {
   }, [load])
 
   const activeTrips = children.filter(child => child.tripStatus === 'IN_PROGRESS').length
+  const unreadCount = notifications.filter(notification => !notification.read).length
+
+  async function markNotificationRead(notificationId: number) {
+    try {
+      await api<ParentNotification>(`/api/parent/notifications/${notificationId}/read`, token, { method: 'PATCH' })
+      setNotifications(current => current.map(item => item.id === notificationId ? { ...item, read: true } : item))
+    } catch (error) {
+      setError(error instanceof Error ? error.message : 'Unable to update notification.')
+    }
+  }
   const formatDate = (value: string | null) => value ? new Date(value).toLocaleString() : 'Not available'
 
   return <>
@@ -118,6 +136,15 @@ export function ParentDashboard({ token, setError }: {
           })}
         </div>
       }
+    </section>
+    <section className="panel parent-notifications-panel">
+      <div className="panel-heading"><div><span className="section-kicker">UPDATES</span><h3>Notifications <small className="count-label">{unreadCount} unread</small></h3></div><Bell size={18}/></div>
+      {notifications.length === 0 ? <div className="empty-cell">No notifications yet. Trip start, boarding, drop-off and absence updates will appear here.</div> : <div className="parent-notification-list">
+        {notifications.map(notification => <article className={notification.read ? 'parent-notification is-read' : 'parent-notification'} key={notification.id}>
+          <div><strong>{notification.title}</strong><p>{notification.message}</p><small>{formatDate(notification.createdAt)}</small></div>
+          {!notification.read && <button type="button" className="button secondary small" onClick={() => void markNotificationRead(notification.id)}><Check size={13}/> Mark read</button>}
+        </article>)}
+      </div>}
     </section>
     <p className="footnote">Location refreshes while this dashboard is open. GPS accuracy and availability depend on the driver's device, permissions and network connection.</p>
   </>
