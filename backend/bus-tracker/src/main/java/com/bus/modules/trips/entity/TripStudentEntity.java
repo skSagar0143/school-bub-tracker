@@ -13,7 +13,8 @@ import lombok.Setter;
 @NoArgsConstructor
 @Table(name = "trip_students", uniqueConstraints = {
     @UniqueConstraint(name = "uk_trip_transport_assignment", columnNames = {"trip_id", "student_transport_assignment_id"})
-}, indexes = @Index(name = "idx_trip_student_trip_status", columnList = "trip_id,status"))
+}, indexes = @Index(name = "idx_trip_student_trip_status", columnList = "trip_id,status"),
+    @Index(name = "idx_trip_student_student_id", columnList = "student_id,id"))
 public class TripStudentEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
