@@ -74,7 +74,7 @@ public class AuthController {
         user.setRefreshTokenId(jwtService.parseAndValidateRefreshToken(refreshToken).getId());
         userRepository.save(user);
         return new LoginResponse("Bearer", jwtService.generateAccessToken(subject, List.of(authority)),
-                refreshToken, 900, UserResponse.from(user));
+                refreshToken, jwtService.getAccessTokenExpirationSeconds(), UserResponse.from(user));
     }
 
     @PostMapping("/refresh")
@@ -97,7 +97,7 @@ public class AuthController {
             user.setRefreshTokenId(jwtService.parseAndValidateRefreshToken(nextRefreshToken).getId());
             userRepository.save(user);
             return new LoginResponse("Bearer", jwtService.generateAccessToken(subject, List.of(authority)),
-                    nextRefreshToken, 900, UserResponse.from(user));
+                    nextRefreshToken, jwtService.getAccessTokenExpirationSeconds(), UserResponse.from(user));
         } catch (Exception exception) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Refresh token is invalid, expired or revoked.");
         }
