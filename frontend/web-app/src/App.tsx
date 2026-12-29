@@ -64,7 +64,7 @@ function saveCachedMenus(currentUser: LoginUser, result: MenuResponse) {
   const cached: CachedMenuResponse = {
     userId: currentUser.id,
     role: currentUser.role,
-    defaultPath: result.defaultPath || '/',
+    defaultPath: currentUser.role === 'PARENT' ? '/parent/dashboard' : (result.defaultPath || '/'),
     menus: withStudentMenu(result.menus || [], currentUser.role),
   }
   localStorage.setItem(menuCacheKey(currentUser), JSON.stringify(cached))
