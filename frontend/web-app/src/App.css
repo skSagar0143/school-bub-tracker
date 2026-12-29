@@ -653,3 +653,19 @@ html[data-theme="dark"] .account-role-selector button.active{background:#263858;
 html[data-theme="dark"] .driver-live-intro{background:#101a31}
 html[data-theme="dark"] .driver-trip-field input{background:#101a31;color:#e8efff;border-color:#33415f}
 @media(max-width:650px){.driver-live-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.driver-live-actions{align-items:stretch;flex-direction:column}.driver-live-actions .button{width:100%}}
+
+/* Parent portal */
+.parent-child-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.parent-child-card{min-width:0;padding:18px}
+.parent-child-card .panel-heading{align-items:flex-start;gap:12px}
+.parent-child-card .panel-heading h3{margin:5px 0;font-size:17px}
+.parent-child-card .panel-heading p{margin:0;color:var(--text-muted,#8190a5);font-size:12px}
+.parent-child-details{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:18px 0}
+.parent-child-details>div{display:grid;grid-template-columns:18px 1fr;gap:4px 8px;align-items:center;padding:11px;border:1px solid var(--panel-border,#e5eaf1);border-radius:9px}
+.parent-child-details svg{grid-row:span 2;color:var(--accent,#347dcc)}
+.parent-child-details span{font-size:10px;color:var(--text-muted,#8190a5)}
+.parent-child-details strong{font-size:11px;overflow-wrap:anywhere;color:var(--text-main,#273950)}
+.parent-location-coordinates{display:flex;flex-wrap:wrap;gap:8px 18px;margin:12px 0;color:var(--text-muted,#8190a5);font-size:11px}
+.parent-child-card>.button{display:inline-flex;align-items:center;gap:8px}
+@media(max-width:850px){.parent-child-grid{grid-template-columns:1fr}}
+@media(max-width:560px){.parent-child-details{grid-template-columns:1fr}}
